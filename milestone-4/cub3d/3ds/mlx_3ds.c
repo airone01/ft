@@ -1,10 +1,13 @@
 #include "mlx.h"
-#include "player.h"
+#include "keys.h"
+#include "mlx_hook.h"
+#include <stdbool.h>
 #include <3ds.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 
 // Helper for Citra/Emulator logging
@@ -25,16 +28,40 @@ typedef struct s_3ds_img {
   int endian;
 } t_3ds_img;
 
+typedef int (*t_key_fn)(int, void *);
+
 typedef struct s_3ds_mlx {
-  int (*loop_hook)(void *);
+  t_hook loop_hook;
   void *loop_param;
-  void *key_press_hook;
+  t_key_fn key_press_hook;
   void *key_press_param;
-  void *key_release_hook;
+  t_key_fn key_release_hook;
   void *key_release_param;
-  void *destroy_hook;
+  t_hook destroy_hook;
   void *destroy_param;
+  bool end_loop;
 } t_3ds_mlx;
+
+/*
+** 3DS buttons and the keyboard keys they emulate.
+*/
+static const struct {
+  u32 button;
+  int key;
+} g_key_map[] = {
+    {KEY_START, K_ESCAPE}, {KEY_DUP, K_W},        {KEY_DDOWN, K_S},
+    {KEY_DLEFT, K_A},      {KEY_DRIGHT, K_D},     {KEY_L, K_LEFT_ARROW},
+    {KEY_R, K_RIGHT_ARROW}, {KEY_A, K_W},         {KEY_B, K_S},
+    {KEY_Y, K_A},          {KEY_X, K_D},          {KEY_ZL, K_SPACE},
+};
+
+static void dispatch_keys(u32 buttons, t_key_fn fn, void *param) {
+  if (!fn)
+    return;
+  for (size_t i = 0; i < sizeof(g_key_map) / sizeof(*g_key_map); i++)
+    if (buttons & g_key_map[i].button)
+      fn(g_key_map[i].key, param);
+}
 
 // Global mlx_ptr for hooks that don't pass it
 void *g_mlx_ptr = NULL;
@@ -145,68 +172,15 @@ void mlx_put_image_to_window(void *mlx_ptr, void *win_ptr, void *img_ptr, int x,
 
 int mlx_loop(void *mlx_ptr) {
   t_3ds_mlx *mlx;
-  u32 kDown;
-  u32 kUp;
 
   mlx = (t_3ds_mlx *)mlx_ptr;
-  while (aptMainLoop()) {
+  mlx->end_loop = false;
+  while (!mlx->end_loop && aptMainLoop()) {
     hidScanInput();
-    kDown = hidKeysDown();
-    kUp = hidKeysUp();
-    if (mlx->key_press_hook) {
-      int (*key_press)(int, void *) =
-          (int (*)(int, void *))!mlx->key_press_hook;
-      if (kDown & KEY_START)
-        key_press(ESCAPE, mlx->key_press_param);
-      if (kDown & KEY_DUP)
-        key_press(W, mlx->key_press_param);
-      if (kDown & KEY_DDOWN)
-        key_press(S, mlx->key_press_param);
-      if (kDown & KEY_DLEFT)
-        key_press(A, mlx->key_press_param);
-      if (kDown & KEY_DRIGHT)
-        key_press(D, mlx->key_press_param);
-      if (kDown & KEY_L)
-        key_press(LEFT_ARROW, mlx->key_press_param);
-      if (kDown & KEY_R)
-        key_press(RIGHT_ARROW, mlx->key_press_param);
-      if (kDown & KEY_A)
-        key_press(W, mlx->key_press_param);
-      if (kDown & KEY_B)
-        key_press(S, mlx->key_press_param);
-      if (kDown & KEY_Y)
-        key_press(A, mlx->key_press_param);
-      if (kDown & KEY_X)
-        key_press(D, mlx->key_press_param);
-    }
-    if (mlx->key_release_hook) {
-      int (*key_release)(int, void *) =
-          (int (*)(int, void *))!mlx->key_release_hook;
-      if (kUp & KEY_DUP)
-        key_release(W, mlx->key_release_param);
-      if (kUp & KEY_DDOWN)
-        key_release(S, mlx->key_release_param);
-      if (kUp & KEY_DLEFT)
-        key_release(A, mlx->key_release_param);
-      if (kUp & KEY_DRIGHT)
-        key_release(D, mlx->key_release_param);
-      if (kUp & KEY_L)
-        key_release(LEFT_ARROW, mlx->key_release_param);
-      if (kUp & KEY_R)
-        key_release(RIGHT_ARROW, mlx->key_release_param);
-      if (kUp & KEY_A)
-        key_release(W, mlx->key_release_param);
-      if (kUp & KEY_B)
-        key_release(S, mlx->key_release_param);
-      if (kUp & KEY_Y)
-        key_release(A, mlx->key_release_param);
-      if (kUp & KEY_X)
-        key_release(D, mlx->key_release_param);
-    }
-    if (mlx->loop_hook) {
-      int (*loop_func)(void *) = (int (*)(void *))mlx->loop_hook;
-      loop_func(mlx->loop_param);
-    }
+    dispatch_keys(hidKeysDown(), mlx->key_press_hook, mlx->key_press_param);
+    dispatch_keys(hidKeysUp(), mlx->key_release_hook, mlx->key_release_param);
+    if (mlx->loop_hook)
+      mlx->loop_hook(mlx->loop_param);
     gfxFlushBuffers();
     gfxSwapBuffers();
     gspWaitForVBlank();
@@ -214,9 +188,13 @@ int mlx_loop(void *mlx_ptr) {
   return (0);
 }
 
-void mlx_hook(void *win_ptr, int x_event, int x_mask, int (*funct)(),
+int mlx_loop_end(void *mlx_ptr) {
+  ((t_3ds_mlx *)mlx_ptr)->end_loop = true;
+  return (0);
+}
+
+void mlx_hook(void *win_ptr, int x_event, int x_mask, t_hook funct,
               void *param) {
-  extern void *g_mlx_ptr;
   t_3ds_mlx *mlx;
 
   (void)win_ptr;
@@ -225,22 +203,22 @@ void mlx_hook(void *win_ptr, int x_event, int x_mask, int (*funct)(),
   if (!mlx)
     return;
   if (x_event == 2) { // ON_KEYDOWN
-    mlx->key_press_hook = (void *)!funct;
+    mlx->key_press_hook = (t_key_fn)funct;
     mlx->key_press_param = param;
   } else if (x_event == 3) { // ON_KEYUP
-    mlx->key_release_hook = (void *)!funct;
+    mlx->key_release_hook = (t_key_fn)funct;
     mlx->key_release_param = param;
   } else if (x_event == 17) { // ON_DESTROY
-    mlx->destroy_hook = (void *)!funct;
+    mlx->destroy_hook = funct;
     mlx->destroy_param = param;
   }
 }
 
-void mlx_loop_hook(void *mlx_ptr, int (*funct_ptr)(), void *param) {
+void mlx_loop_hook(void *mlx_ptr, t_hook funct_ptr, void *param) {
   t_3ds_mlx *mlx;
 
   mlx = (t_3ds_mlx *)mlx_ptr;
-  mlx->loop_hook = (int (*)(void *))funct_ptr;
+  mlx->loop_hook = funct_ptr;
   mlx->loop_param = param;
 }
 
@@ -371,7 +349,7 @@ void *mlx_xpm_file_to_image(void *mlx_ptr, char *filename, int *width,
           img->data[idx + 0] = (col >> 0) & 0xFF;
           img->data[idx + 1] = (col >> 8) & 0xFF;
           img->data[idx + 2] = (col >> 16) & 0xFF;
-          img->data[idx + 3] = 0xFF;
+          img->data[idx + 3] = (char)0xFF;
           break;
         }
       }
@@ -387,17 +365,17 @@ void *mlx_xpm_file_to_image(void *mlx_ptr, char *filename, int *width,
 }
 
 // Dummy implementations for others
-void mlx_mouse_hook(void *win_ptr, int (*funct_ptr)(), void *param) {
+void mlx_mouse_hook(void *win_ptr, t_hook funct_ptr, void *param) {
   (void)win_ptr;
   (void)funct_ptr;
   (void)param;
 }
-void mlx_key_hook(void *win_ptr, int (*funct_ptr)(), void *param) {
+void mlx_key_hook(void *win_ptr, t_hook funct_ptr, void *param) {
   (void)win_ptr;
   (void)funct_ptr;
   (void)param;
 }
-void mlx_expose_hook(void *win_ptr, int (*funct_ptr)(), void *param) {
+void mlx_expose_hook(void *win_ptr, t_hook funct_ptr, void *param) {
   (void)win_ptr;
   (void)funct_ptr;
   (void)param;

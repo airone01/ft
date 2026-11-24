@@ -1,0 +1,62 @@
+#ifndef PAL_H
+#define PAL_H
+
+/*
+** Platform Abstraction Layer. See src/pal/README.md.
+**
+** The PAL owns the display connection, the window and the framebuffer that
+** systems draw into. It does not know about the game.
+*/
+
+#include "types.h"
+#include <stdbool.h>
+
+typedef struct {
+  void (*tick)(void);
+  void (*key)(int key, bool down);
+  void (*mouse_move)(int x, int y);
+  void (*mouse_button)(int button, int x, int y);
+  void (*close)(void);
+} pal_handlers;
+
+/// Connect to the display. Images can be loaded afterwards.
+/// @return 0 on success.
+int pal_init(void);
+
+/// Open the window and create the framebuffer.
+/// @return 0 on success.
+int pal_open_window(int width, int height, const char *title);
+
+/// Free everything the PAL created. Safe to call at any point.
+void pal_free(void);
+
+/// Run the main loop until `pal_loop_end` is called.
+void pal_loop(const pal_handlers *handlers);
+
+/// Make `pal_loop` return after the current iteration.
+void pal_loop_end(void);
+
+/// Fill the framebuffer with black.
+void pal_clear(void);
+
+/// Show the framebuffer in the window.
+void pal_present(void);
+
+/// Write a pixel to the framebuffer. Out of bounds pixels are ignored.
+void pal_pixel_put(int x, int y, color c);
+
+/// Draw text directly on the window (on top of the last presented frame).
+void pal_string_put(int x, int y, color c, const char *str);
+
+/// Load an XPM image.
+/// @return true on success.
+bool pal_load_img(const char *path, t_texture *out);
+
+/// Destroy an image loaded with `pal_load_img`. Safe on empty textures.
+void pal_destroy_img(t_texture *tex);
+
+void pal_mouse_move(int x, int y);
+void pal_mouse_hide(void);
+void pal_mouse_show(void);
+
+#endif /* PAL_H */
