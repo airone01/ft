@@ -52,7 +52,7 @@ else()
 	file(GLOB_RECURSE CUB3D_COMMON_SOURCES CONFIGURE_DEPENDS "src/*.c")
 	file(GLOB_RECURSE CUB3D_MANDATORY_SOURCES CONFIGURE_DEPENDS "src/*_m.c")
 	file(GLOB_RECURSE CUB3D_BONUS_SOURCES CONFIGURE_DEPENDS "src/*_b.c" "src/*_e.c")
-	list(FILTER CUB3D_COMMON_SOURCES EXCLUDE REGEX "src/.*_[bm]2?\\.c$")
+	list(FILTER CUB3D_COMMON_SOURCES EXCLUDE REGEX "src/.*_[bme]2?\\.c$")
 
 	add_library(cub3d_common OBJECT ${CUB3D_COMMON_SOURCES})
 	target_include_directories(cub3d_common PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/includes")
