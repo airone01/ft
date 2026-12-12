@@ -24,27 +24,34 @@ As well as:
 - All functions of the math library (-lm man man 3 math)
 - All functions of the MinilibX
 
-## `src/` naming convention
+## Architecture
 
-We take inspiration from the Doom naming convention. The files are placed in a
-subdir that correspond to their subject, and are given a prefix for their
-subject, and a suffix for their context (mandatory, bonus, extra).
+The game is a small engine (`src/game/`) running a list of **systems**
+(`src/systems/<name>/`), on top of a **platform abstraction layer**
+(`src/pal/`, see its README).
 
-### Prefix
+A system (`game_system` in `includes/game.h`) owns its `resources` and has
+optional callbacks: `init`/`free`, three frame phases (`loop_begin` to update,
+`loop_middle` to draw, `loop_end` to present and draw post-present overlays) and
+input callbacks. Within a phase, systems run in registration order, which is how
+dependencies are expressed. Each system header documents what it depends on.
 
-| Category             | Directory       | Prefix |
-| -------------------- | --------------- | ------ |
-| Bonus: Doors         | `door_bonus`    | `i_`   |
-| Bonus: Minimap       | `minimap_bonus` | `n_`   |
-| Bonus: Mouse control | `mouse_bonus`   | `o_`   |
-| Drawing              | `draw`          | `d_`   |
-| Extra: FPS counter   | `fps_extra`     | `f_`   |
-| Memory               | `memory`        | `m_`   |
-| Parsing              | `parsing`       | `p_`   |
-| Player               | `player`        | `l_`   |
-| Ray casting          | `raycasting`    | `r_`   |
-| Texture              | `texture`       | `t_`   |
-| Utilities            | `utils`         | `u_`   |
+| System     | Build     | Role                                                 |
+| ---------- | --------- | ---------------------------------------------------- |
+| `map`      | all       | Parse and validate the `.cub` file, own its settings |
+| `textures` | all       | Load the wall and door textures                      |
+| `player`   | all       | Position, camera, keyboard movement                  |
+| `renderer` | all       | Raycast the walls, present the frame                 |
+| `door`     | bonus     | Animated doors (queries are built in every build)    |
+| `sprite`   | bonus     | Animated sprites                                     |
+| `minimap`  | bonus     | Minimap overlay                                      |
+| `mouse`    | bonus     | Mouse look                                           |
+| `fps`      | extra     | FPS counter                                          |
+
+The mandatory and bonus executables differ only by the systems they register
+(`src/main_m.c` / `src/main_b.c`) and a few `_m`/`_b` variants. Optional systems
+are looked up at runtime: a system asking for one that isn't registered gets
+`NULL`.
 
 ### Suffix
 

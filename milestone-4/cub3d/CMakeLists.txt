@@ -1,9 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
-project(philo C)
+project(cub3d C)
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
-	file(GLOB CUB3D_SRCS CONFIGURE_DEPENDS "src/*.c" "src/*_b.c" "3ds/mlx_3ds.c")
+	# The 3DS build is the bonus build: every source but the mandatory variants
+	file(GLOB_RECURSE CUB3D_SRCS CONFIGURE_DEPENDS "src/*.c")
 	list(FILTER CUB3D_SRCS EXCLUDE REGEX ".*_m\\.c$")
+	list(APPEND CUB3D_SRCS "${CMAKE_CURRENT_SOURCE_DIR}/3ds/mlx_3ds.c")
 
 	add_executable(cub3d ${CUB3D_SRCS})
 
