@@ -37,18 +37,18 @@ static bool is_boundary_position(int x, int y) {
 }
 
 /*
-** Returns true as soon as the reachable area touches a space, the end of a row
-** or the border of the map, i.e. the player is not enclosed by walls.
+** Returns true as soon as the reachable area touches the end of a row or the
+** border of the map, i.e. the player is not enclosed by walls.
+**
+** Spaces are flooded like floor: a hole of spaces inside the walls is fine
+** (see maps/good/test_map_hole.cub), but it leaks if it reaches the outside.
 */
 bool flood_fill_recursive(char **map_copy, int x, int y) {
   if (!map_in_bounds(x, y))
     return true;
   if (map_copy[y][x] == '1' || map_copy[y][x] == 'V')
     return false;
-  if (map_copy[y][x] == ' ' || map_copy[y][x] == '\t' ||
-      map_copy[y][x] == '\n')
-    return true;
-  if (is_boundary_position(x, y))
+  if (map_copy[y][x] == '\n' || is_boundary_position(x, y))
     return true;
   map_copy[y][x] = 'V';
   return flood_fill_recursive(map_copy, x + 1, y) ||
