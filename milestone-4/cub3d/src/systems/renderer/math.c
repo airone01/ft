@@ -1,7 +1,7 @@
-#include "cub3d.h"
+#include "sys_render.h"
 #include <math.h>
 
-double calculate_wall_hit(t_ray *ray) {
+double calculate_wall_hit(const t_ray *ray) {
   double wall_x;
 
   if (ray->side == SIDE_EAST_WEST)
@@ -13,13 +13,13 @@ double calculate_wall_hit(t_ray *ray) {
     wall_x = 0;
   if (wall_x >= 1.0)
     wall_x = 0.999;
-  return (wall_x);
+  return wall_x;
 }
 
-int calculate_texture_x(double wall_x, t_texture *texture, t_ray *ray) {
-  int tex_x;
+int calculate_texture_x(double wall_x, const t_texture *texture,
+                        const t_ray *ray) {
+  int tex_x = (int)(wall_x * (double)texture->width);
 
-  tex_x = (int)(wall_x * (double)texture->width);
   if ((ray->side == SIDE_EAST_WEST && ray->ray_dir_x < 0) ||
       (ray->side == SIDE_NORTH_SHOUTH && ray->ray_dir_y > 0))
     tex_x = texture->width - tex_x - 1;
@@ -27,5 +27,5 @@ int calculate_texture_x(double wall_x, t_texture *texture, t_ray *ray) {
     tex_x = 0;
   if (tex_x >= texture->width)
     tex_x = texture->width - 1;
-  return (tex_x);
+  return tex_x;
 }
