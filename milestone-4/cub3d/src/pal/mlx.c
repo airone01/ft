@@ -1,6 +1,5 @@
 /*
-** MLX backend of the PAL. Used both for the native build (minilibx-linux) and
-** the 3DS build (3ds/mlx_3ds.c implements the same API).
+** MLX (minilibx-linux) backend of the PAL, used by the native build.
 */
 
 #include "mlx.h"

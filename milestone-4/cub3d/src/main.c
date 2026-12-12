@@ -9,21 +9,36 @@
 #include <3ds.h>
 #include <stdio.h>
 
-extern void wait_for_exit(void);
+/*
+** Keep the error messages on screen until the player presses START.
+*/
+static void wait_for_exit(void) {
+  printf("\nPress START to exit...\n");
+  while (aptMainLoop()) {
+    hidScanInput();
+    if (hidKeysDown() & KEY_START)
+      break;
+    gfxFlushBuffers();
+    gfxSwapBuffers();
+    gspWaitForVBlank();
+  }
+}
 
 int main(int argc, char **argv) {
-  int ret;
+  int ret = 1;
 
-  if (R_FAILED(romfsInit())) {
+  gfxInitDefault();
+  consoleInit(GFX_BOTTOM, NULL);
+  if (R_FAILED(romfsInit()))
     printf("Error: Failed to init ROMFS\n");
-    wait_for_exit();
-    return EXIT_FAILURE;
+  else {
+    game_setup(argc, argv, "romfs:/default.cub");
+    ret = register_systems() || game_run();
+    romfsExit();
   }
-  game_setup(argc, argv, "romfs:/default.cub");
-  ret = register_systems() || game_run();
   if (ret)
     wait_for_exit();
-  romfsExit();
+  gfxExit();
   return ret ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
