@@ -74,6 +74,13 @@ typedef struct s_ray {
   int draw_start;
   int draw_end;
   int tex_x;
+
+  /// The ray stopped on a door instead of a wall
+  bool door_hit;
+  /// Hit position on the visible part of the door (0-1)
+  double door_u;
+  /// The wall hit is the frame of a door (a side of a door cell)
+  bool door_frame;
 } t_ray;
 
 #endif /* TYPES_H */

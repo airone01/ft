@@ -4,14 +4,32 @@
 #include <float.h>
 #include <math.h>
 
+/*
+** Door cells are empty for the grid search: doors are thin planes that are
+** intersected separately (see `door_ray_hit`).
+*/
 bool is_valid_and_walkable(int x, int y) {
   char cell = map_at(x, y);
 
-  if (cell == '\0' || cell == '1')
-    return false;
-  if (cell == 'D')
-    return door_transparent(x, y);
-  return true;
+  return cell != '\0' && cell != '1';
+}
+
+/*
+** Whether the wall hit by the ray is a side of a door cell, i.e. the cell the
+** ray comes from is a door.
+*/
+static bool hit_door_frame(const t_ray *ray) {
+  int x;
+  int y;
+
+  if (ray->side == SIDE_EAST_WEST) {
+    x = (int)floor(ray->vertical_x) + (ray->ray_dir_x < 0 ? 1 : -1);
+    y = (int)floor(ray->vertical_y);
+  } else {
+    x = (int)floor(ray->horizontal_x);
+    y = (int)floor(ray->horizontal_y) + (ray->ray_dir_y > 0 ? 1 : -1);
+  }
+  return map_at(x, y) == 'D';
 }
 
 static double distance_to(const player_data *player, double x, double y) {
@@ -38,6 +56,16 @@ static void calculate_final_distance(const player_data *player, t_ray *ray) {
     ray->perp_wall_dist = ray->horizontal_dist;
     ray->side = SIDE_NORTH_SHOUTH;
   }
+  // The ray direction's Y axis points north, the map rows go south
+  t_door_hit door;
+  if (door_ray_hit(player->pos_x, player->pos_y, ray->ray_dir_x,
+                   -ray->ray_dir_y, &door) &&
+      door.dist < ray->perp_wall_dist) {
+    ray->perp_wall_dist = door.dist;
+    ray->door_hit = true;
+    ray->door_u = door.tex_u;
+  } else
+    ray->door_frame = hit_door_frame(ray);
   double ray_angle = atan2(ray->ray_dir_y, ray->ray_dir_x);
   double player_angle = atan2(player->dir_y, player->dir_x);
   ray->perp_wall_dist *= cos(ray_angle - player_angle);

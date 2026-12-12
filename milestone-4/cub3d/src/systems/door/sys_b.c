@@ -12,10 +12,14 @@
 
 void door_toggle(int x, int y) {
   t_door *door = door_at(x, y);
+  const player_data *player = player_dat();
 
   if (!door)
     return;
   if (door->open || door->opening) {
+    // Don't shut the player inside the door
+    if ((int)player->pos_x == x && (int)player->pos_y == y)
+      return;
     door->open = false;
     door->opening = false;
     door->closing = true;
@@ -23,6 +27,16 @@ void door_toggle(int x, int y) {
     door->closing = false;
     door->opening = true;
   }
+}
+
+/*
+** The door plane goes between the walls on either side of the door.
+*/
+static bool door_is_vertical(int x, int y) {
+  bool walls_ew = map_at(x - 1, y) == '1' && map_at(x + 1, y) == '1';
+  bool walls_ns = map_at(x, y - 1) == '1' && map_at(x, y + 1) == '1';
+
+  return walls_ns && !walls_ew;
 }
 
 static int sys_door_init(void) {
@@ -40,11 +54,12 @@ static int sys_door_init(void) {
     return 1;
   }
   dat->capacity = DOOR_CAPACITY;
-  dat->animation_speed = 3.0f;
+  dat->animation_speed = 1.5f;
   for (int y = 0; y < map->height; y++)
     for (int x = 0; map->map[y][x] && dat->count < dat->capacity; x++)
       if (map->map[y][x] == 'D')
-        dat->doors[dat->count++] = (t_door){.x = x, .y = y};
+        dat->doors[dat->count++] =
+            (t_door){.x = x, .y = y, .vertical = door_is_vertical(x, y)};
   return 0;
 }
 
