@@ -62,9 +62,9 @@ Ninja.
 # Prepare the build directory
 # (run this from the repository root)
 # (if you don't have/want Ninja, drop the `-G Ninja` params)
-cmake -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake
+cmake -B build_3ds -G Ninja -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake
 # Build the bomebrew
-cmake --build build/ --target cub3d
+cmake --build build_3ds/ --target cub3d
 # This output 'cub3d.3dsx' (and other files) in 'build/milestone-4/cub3d/'.
 ```
 
