@@ -16,7 +16,7 @@ typedef struct {
 
 /*
 ** Union type for easily manipulating color.
-** The byte order matches the 32 bits BGRA framebuffer used by the MLX.
+** The byte order matches the 32 bits BGRA framebuffer used by the PALs.
 */
 typedef union {
   uint32_t val;

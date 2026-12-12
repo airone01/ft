@@ -1,22 +1,28 @@
 cmake_minimum_required(VERSION 3.20)
 project(cub3d C)
 
+# Exactly one platform backend (src/pal/<name>.c) is compiled per target
+if(CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
+	set(CUB3D_PAL "3ds")
+else()
+	set(CUB3D_PAL "mlx")
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
 	# The 3DS build is the bonus build: every source but the mandatory variants
 	file(GLOB_RECURSE CUB3D_SRCS CONFIGURE_DEPENDS "src/*.c")
 	list(FILTER CUB3D_SRCS EXCLUDE REGEX ".*_m\\.c$")
-	list(APPEND CUB3D_SRCS "${CMAKE_CURRENT_SOURCE_DIR}/3ds/mlx_3ds.c")
+	list(FILTER CUB3D_SRCS EXCLUDE REGEX "src/pal/")
+	list(APPEND CUB3D_SRCS "${CMAKE_CURRENT_SOURCE_DIR}/src/pal/${CUB3D_PAL}.c")
 
 	add_executable(cub3d ${CUB3D_SRCS})
 
 	target_compile_definitions(cub3d PRIVATE __3DS__)
 	target_include_directories(cub3d PRIVATE
 		"includes"
-		"3ds"
 		"$ENV{DEVKITPRO}/libctru/include"
 	)
 	target_compile_options(cub3d PRIVATE
-		-Wno-cast-function-type
 		-O2 # TODO: check
 	)
 
@@ -24,8 +30,6 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
 		42::libft
 		42::ft_printf
 		42::gnl
-		# 3DS version of the MLX is just a header interface
-		42::mlx
 		ctru
 		m
 	)
@@ -55,6 +59,8 @@ else()
 	file(GLOB_RECURSE CUB3D_MANDATORY_SOURCES CONFIGURE_DEPENDS "src/*_m.c")
 	file(GLOB_RECURSE CUB3D_BONUS_SOURCES CONFIGURE_DEPENDS "src/*_b.c" "src/*_e.c")
 	list(FILTER CUB3D_COMMON_SOURCES EXCLUDE REGEX "src/.*_[bme]2?\\.c$")
+	list(FILTER CUB3D_COMMON_SOURCES EXCLUDE REGEX "src/pal/")
+	list(APPEND CUB3D_COMMON_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/pal/${CUB3D_PAL}.c")
 
 	add_library(cub3d_common OBJECT ${CUB3D_COMMON_SOURCES})
 	target_include_directories(cub3d_common PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/includes")

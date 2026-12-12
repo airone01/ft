@@ -29,7 +29,9 @@ set(CUSTOM_FT_PRINTF_INCLUDE_DIR "" CACHE FILEPATH "Optional path to a custom li
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/tools")
 
 add_subdirectory(milestone-0/libft)
-add_subdirectory(central/minilibx)
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
+  add_subdirectory(central/minilibx)
+endif()
 add_subdirectory(milestone-1/ft_printf)
 add_subdirectory(milestone-1/get_next_line)
 add_subdirectory(milestone-4/cub3d)

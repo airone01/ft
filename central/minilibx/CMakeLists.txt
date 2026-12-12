@@ -23,15 +23,6 @@ foreach(p IN LISTS PATCHES)
   endif()
 endforeach()
 
-# When building for the 3DS, don't compile anything, just include the headers.
-# A window manager is not required for MLX on 3DS.
-if(CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
-  add_library(mlx INTERFACE)
-  target_include_directories(mlx INTERFACE "${PATCHED_DIR}/includes")
-  add_library(42::mlx ALIAS mlx)
-  return()
-endif()
-
 ## Compilation phase
 
 file(GLOB_RECURSE MLX_SOURCES "${PATCHED_DIR}/src/*.c")

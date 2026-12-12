@@ -7,8 +7,8 @@
 
 ## Implementation Details
 
-- **MLX Shim**: A lightweight MiniLibX translation layer (`3ds/mlx_3ds.c`) that
-  maps MLX calls to `libctru` framebuffers.
+- **3DS PAL**: A platform backend (`src/pal/3ds.c`) implementing the engine's
+  platform layer directly on `libctru`. The 3DS build doesn't use the MLX.
 - **Coordinate Mapping**: Handles the 3DS's physical portrait-to-landscape
   rotation (240x400 -> 400x240) via coordinate transformation in the
   pixel-writing loop.
@@ -81,8 +81,12 @@ nix run nixpkgs#azahar -- build/milestone-4/cub3d/cub3d.3dsx
 
 ## Controls
 
-- **D-Pad / Circle Pad / ABXY**: Movement & Rotation
-- **L / R**: Strafe
+- **D-Pad Up/Down** or **A / B**: Move forward / backward
+- **D-Pad Left/Right** or **Y / X**: Strafe
+- **L / R**: Turn
+- **ZL**: Open / close doors
 - **START**: Exit (to The Homebrew Channel)
+
+Errors are shown on the bottom screen, along with the FPS counter.
 
 [^1]: https://azahar-emu.org/blog/game-loading-changes/

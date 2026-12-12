@@ -3,7 +3,7 @@
 
 /*
 ** Key and button codes delivered to `game_system.on_key` and
-** `game_system.on_mouse_button`. They are X11 keysyms; the 3DS shim maps its
+** `game_system.on_mouse_button`. They are X11 keysyms; the 3DS PAL maps its
 ** buttons onto them.
 */
 
