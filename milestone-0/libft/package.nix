@@ -7,7 +7,7 @@ _: {
   }: {
     packages.libft = pkgs.stdenv.mkDerivation (finalAttrs: {
       pname = "libft";
-      version = builtins.readFile ./version.txt;
+      version = lib.trim (builtins.readFile ./version.txt);
 
       src = ./.;
 

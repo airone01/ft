@@ -13,6 +13,11 @@ set(PATCHED_DIR "${CMAKE_CURRENT_BINARY_DIR}/mlx_patched")
 file(GLOB PATCHES CONFIGURE_DEPENDS "*.patch")
 list(SORT PATCHES) # need them sorted for 0001 -> 0002... order
 file(GLOB MLX_ORIG_SOURCES CONFIGURE_DEPENDS "src/*.c" "includes/*.h")
+# Patching happens at configure time, so editing a patch or an original
+# source must trigger a reconfigure
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  ${PATCHES} ${MLX_ORIG_SOURCES}
+)
 
 file(REMOVE_RECURSE "${PATCHED_DIR}")
 file(COPY src includes DESTINATION "${PATCHED_DIR}")

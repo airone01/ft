@@ -22,11 +22,11 @@ add_compile_options(
 )
 
 set(CUSTOM_LIBFT_PATH "" CACHE FILEPATH "Optional path to a precompiled libft.a")
-set(CUSTOM_LIBFT_INCLUDE_DIR "" CACHE FILEPATH "Optional path to a custom libft header directory")
+set(CUSTOM_LIBFT_INCLUDE_DIR "" CACHE PATH "Optional path to a custom libft header directory")
 set(CUSTOM_FT_PRINTF_PATH "" CACHE FILEPATH "Optional path to a precompiled libft_printf.a")
-set(CUSTOM_FT_PRINTF_INCLUDE_DIR "" CACHE FILEPATH "Optional path to a custom libft_printf header directory")
-
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/tools")
+set(CUSTOM_FT_PRINTF_INCLUDE_DIR "" CACHE PATH "Optional path to a custom libft_printf header directory")
+set(CUSTOM_GNL_PATH "" CACHE FILEPATH "Optional path to a precompiled libgnl.a")
+set(CUSTOM_GNL_INCLUDE_DIR "" CACHE PATH "Optional path to a custom gnl header directory")
 
 add_subdirectory(milestone-0/libft)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")

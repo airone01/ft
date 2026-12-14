@@ -8,11 +8,13 @@ if (CUSTOM_GNL_PATH)
 
   set_target_properties(42::gnl PROPERTIES
     IMPORTED_LOCATION "${CUSTOM_GNL_PATH}"
+    # Static archives: users of this one also need libft on the link line
+    INTERFACE_LINK_LIBRARIES 42::libft
   )
 
-  if(CUSTOM_LIBFT_INCLUDE_DIR)
+  if(CUSTOM_GNL_INCLUDE_DIR)
     set_target_properties(42::gnl PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "${CUSTOM_LIBFT_INCLUDE_DIR}"
+      INTERFACE_INCLUDE_DIRECTORIES "${CUSTOM_GNL_INCLUDE_DIR}"
     )
   else()
     set_target_properties(42::gnl PROPERTIES

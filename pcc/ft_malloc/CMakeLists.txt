@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(ft_malloc C)
 
+# The monorepo root includes CTest; on its own, enable testing here
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  include(CTest)
+endif()
+
 file(GLOB_RECURSE FT_MALLOC_SOURCES CONFIGURE_DEPENDS "src/*.c")
 
 add_library(ft_malloc SHARED ${FT_MALLOC_SOURCES})

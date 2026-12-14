@@ -7,7 +7,7 @@ _: {
   }: {
     packages.libasm = pkgs.stdenv.mkDerivation (finalAttrs: {
       pname = "libasm";
-      version = builtins.readFile ./version.txt;
+      version = lib.trim (builtins.readFile ./version.txt);
 
       src = ./.;
 

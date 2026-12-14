@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(minishell C)
 
-include(FindReadline)
-find_package(Readline REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(readline REQUIRED IMPORTED_TARGET readline)
 
 file(GLOB_RECURSE MINISHELL_SOURCES CONFIGURE_DEPENDS "src/*.c")
 
@@ -13,7 +13,7 @@ target_include_directories(minishell PRIVATE
 target_link_libraries(minishell PRIVATE
   42::libft
   42::ft_printf
-  Readline::Readline
+  PkgConfig::readline
 )
 
 include(GNUInstallDirs)

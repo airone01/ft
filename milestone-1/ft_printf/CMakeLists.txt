@@ -7,11 +7,13 @@ if (CUSTOM_FT_PRINTF_PATH)
   add_library(42::ft_printf STATIC IMPORTED GLOBAL)
   set_target_properties(42::ft_printf PROPERTIES
     IMPORTED_LOCATION "${CUSTOM_FT_PRINTF_PATH}"
+    # Static archives: users of this one also need libft on the link line
+    INTERFACE_LINK_LIBRARIES 42::libft
   )
 
-  if(CUSTOM_LIBFT_INCLUDE_DIR)
+  if(CUSTOM_FT_PRINTF_INCLUDE_DIR)
     set_target_properties(42::ft_printf PROPERTIES
-      INTERFACE_INCLUDE_DIRECTORIES "${CUSTOM_LIBFT_INCLUDE_DIR}"
+      INTERFACE_INCLUDE_DIRECTORIES "${CUSTOM_FT_PRINTF_INCLUDE_DIR}"
     )
   else()
     set_target_properties(42::ft_printf PROPERTIES

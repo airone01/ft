@@ -7,7 +7,7 @@ _: {
   }: {
     packages.ft_printf = pkgs.stdenv.mkDerivation {
       pname = "ft_printf";
-      version = builtins.readFile ./version.txt;
+      version = lib.trim (builtins.readFile ./version.txt);
 
       src = ./.;
 
