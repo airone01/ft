@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(libft C)
 
 if (CUSTOM_LIBFT_PATH)
-  messagge(STATUS "Using external libft: ${CUSTOM_LIBFT_PATH}")
+  message(STATUS "Using external libft: ${CUSTOM_LIBFT_PATH}")
 
   add_library(42::libft STATIC IMPORTED GLOBAL)
 

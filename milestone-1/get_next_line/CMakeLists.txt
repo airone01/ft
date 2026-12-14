@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(gnl C)
 
 if (CUSTOM_GNL_PATH)
-  messagge(STATUS "Using external gnl: ${CUSTOM_GNL_PATH}")
+  message(STATUS "Using external gnl: ${CUSTOM_GNL_PATH}")
 
   add_library(42::gnl STATIC IMPORTED GLOBAL)
 
