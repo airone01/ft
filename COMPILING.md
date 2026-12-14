@@ -115,13 +115,20 @@ cmake --build build_fdf
 
 ## Nix packages
 
-Some projects are packaged in the flake: `cub3d`, `cub3d-3ds`, `fdf`,
-`ft_malloc`, `ft_printf`, `get_next_line`, `libasm`, `libft` and `minilibx`.
+Every project above is also a package of the flake, named after the project:
+`b`, `bsq`, `cpp00` to `cpp09`, `cub3d`, `cub3d-3ds`, `fdf`,
+`fdf-map-converter`, `ft_ls`, `ft_malloc`, `ft_ping`, `ft_printf`,
+`get_next_line`, `hotrace`, `libasm`, `libft`, `libunit`, `minilibx`,
+`minishell`, `nm`, `philo`, `philo-viz`, `pipex`, `push_swap` and `rush00` to
+`rush02`. `libasm` and `b` are x86-64 only.
 
 ```bash
 nix build .#fdf        # result/bin/fdf
 nix run .#fdf -- result/share/fdf/maps/42.fdf
 ```
+
+Packages are defined in each project's `package.nix`, with the `mkFtPackage`
+helper from [`tools/ft-package.nix`](tools/ft-package.nix).
 
 ## Project-specific options
 

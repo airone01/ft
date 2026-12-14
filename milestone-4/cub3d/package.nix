@@ -11,7 +11,7 @@
   };
 in {
   perSystem = {
-    config,
+    mkFtPackage,
     pkgs,
     system,
     ...
@@ -19,27 +19,11 @@ in {
     packages = {
       # Installs cub3d and cub3d_bonus, plus the maps and textures in
       # share/cub3d. Run e.g. `cub3d_bonus $out/share/cub3d/maps/games/<map>.cub`
-      cub3d = pkgs.stdenv.mkDerivation {
-        pname = "cub3d";
-        inherit version meta;
-
-        # This project plus the shared CMake helpers it includes
-        src = lib.fileset.toSource {
-          root = ../..;
-          fileset = lib.fileset.unions [./. ../../cmake];
-        };
-        cmakeDir = "../milestone-4/cub3d";
-
-        nativeBuildInputs = [pkgs.cmake];
-        buildInputs = [
-          config.packages.libft
-          config.packages.ft_printf
-          config.packages.get_next_line
-          config.packages.minilibx
-          pkgs.libx11
-          pkgs.libxext
-          pkgs.xorgproto
-        ];
+      cub3d = mkFtPackage {
+        dir = "milestone-4/cub3d";
+        inherit (meta) description;
+        deps = ["libft" "ft_printf" "get_next_line" "minilibx"];
+        mainProgram = "cub3d_bonus";
 
         postInstall = ''
           mkdir -p $out/share/cub3d
