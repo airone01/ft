@@ -401,9 +401,39 @@ ctest --preset dev
 
 Every project can also be built on its own (e.g. `cmake -S milestone-2/fdf -B
 build_fdf`), using installed libraries found with `find_package`. Shared CMake
-helpers live in [`cmake/Ft.cmake`](./cmake/Ft.cmake). Prebuilt replacements for
-libft, ft_printf and gnl can be passed with `-DCUSTOM_<LIB>_PATH=<lib.a>` and
-`-DCUSTOM_<LIB>_INCLUDE_DIR=<dir>` (`<LIB>` is `LIBFT`, `FT_PRINTF` or `GNL`).
+helpers live in [`cmake/Ft.cmake`](./cmake/Ft.cmake).
+
+#### Choosing the libraries
+
+Projects always link the same `42::<lib>` targets, but where each library comes
+from can be changed with a `FT_<LIB>_PROVIDER` option (`ccmake` and
+`cmake-gui` show the choices):
+
+| Option               | `bundled` (default) | `installed` | `prebuilt` | `libc` |
+| -------------------- | :-----------------: | :---------: | :--------: | :----: |
+| `FT_LIBFT_PROVIDER`  |          ✓          |      ✓      |     ✓      |        |
+| `FT_PRINTF_PROVIDER` |          ✓          |      ✓      |     ✓      |   ✓    |
+| `FT_GNL_PROVIDER`    |          ✓          |      ✓      |     ✓      |   ✓    |
+| `FT_MALLOC_PROVIDER` |          ✓          |      ✓      |            |   ✓    |
+
+- `bundled`: built from this repository.
+- `installed`: found with `find_package`, e.g. with
+  `-DCMAKE_PREFIX_PATH=<prefix>` after `cmake --install`.
+- `prebuilt`: your own static library, with `-DFT_<LIB>_LIBRARY=<lib.a>` and
+  optionally `-DFT_<LIB>_INCLUDE_DIR=<dir>` (default: this repository's
+  headers).
+- `libc`: thin wrappers around libc (`vdprintf`, `getline`), or the system
+  `malloc`. The 42 subjects forbid this, so it also needs
+  `-DFT_ALLOW_LIBC=ON`. The `libc` preset turns it on for all three.
+
+```bash
+# e.g. your own libft, and libc instead of gnl
+cmake -B build_mine -DFT_LIBFT_PROVIDER=prebuilt -DFT_LIBFT_LIBRARY=~/libft/libft.a \
+  -DFT_ALLOW_LIBC=ON -DFT_GNL_PROVIDER=libc
+```
+
+cub3d's platform backend is picked the same way, with `-DCUB3D_PAL=<name>` for
+`src/pal/<name>.c`.
 
 ### 3DS
 

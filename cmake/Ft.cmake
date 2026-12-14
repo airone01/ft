@@ -15,6 +15,12 @@
 #   ft_library(<name> ...)        library, installed with a CMake package config
 #   ft_tests(<prefix> ...)        one CTest per tests/test_<name>.c
 #   ft_cpp_module(<module>)       one program per exNN/ folder (C++98)
+#
+# Options:
+#   FT_<NAME>_PROVIDER            where a 42 library comes from: bundled,
+#                                 installed, prebuilt or libc (see ft_library)
+#   FT_ALLOW_LIBC                 allow the libc provider (OFF: the 42 subjects
+#                                 forbid it)
 
 include_guard(GLOBAL)
 
@@ -47,6 +53,48 @@ if(NOT DEFINED CMAKE_C_STANDARD)
   set(CMAKE_C_STANDARD 99)
   set(CMAKE_C_STANDARD_REQUIRED ON)
 endif()
+
+option(FT_ALLOW_LIBC
+  "Allow the libc provider for the 42 libraries (forbidden by the 42 subjects)" OFF)
+
+# _ft_provider(<out> <name> <provider>...)
+# Declares FT_<NAME>_PROVIDER (default: the first provider), checks its value,
+# and also accepts the older CUSTOM_<NAME>_PATH / _INCLUDE_DIR variables.
+function(_ft_provider out name)
+  set(providers ${ARGN})
+  string(TOUPPER "${name}" upper)
+  string(REGEX REPLACE "^FT_" "" var "${upper}")
+  list(GET providers 0 default)
+
+  set(FT_${var}_PROVIDER "${default}" CACHE STRING
+    "Where ${name} comes from: ${providers}")
+  set(choices ${providers})
+  if(NOT FT_ALLOW_LIBC)
+    list(REMOVE_ITEM choices libc)
+  endif()
+  set_property(CACHE FT_${var}_PROVIDER PROPERTY STRINGS ${choices})
+  set(provider "${FT_${var}_PROVIDER}")
+
+  if(CUSTOM_${upper}_PATH)
+    message(WARNING "CUSTOM_${upper}_PATH is deprecated, use "
+      "-DFT_${var}_PROVIDER=prebuilt -DFT_${var}_LIBRARY=<lib.a> instead")
+    set(provider prebuilt)
+    set(FT_${var}_LIBRARY "${CUSTOM_${upper}_PATH}" CACHE FILEPATH "" FORCE)
+    if(CUSTOM_${upper}_INCLUDE_DIR)
+      set(FT_${var}_INCLUDE_DIR "${CUSTOM_${upper}_INCLUDE_DIR}" CACHE PATH "" FORCE)
+    endif()
+  endif()
+
+  if(NOT provider IN_LIST providers)
+    list(JOIN providers ", " list)
+    message(FATAL_ERROR "FT_${var}_PROVIDER is '${provider}', expected one of: ${list}")
+  endif()
+  if(provider STREQUAL "libc" AND NOT FT_ALLOW_LIBC)
+    message(FATAL_ERROR "FT_${var}_PROVIDER=libc needs -DFT_ALLOW_LIBC=ON "
+      "(the 42 subjects forbid using libc instead of ${name})")
+  endif()
+  set(${out} "${provider}" PARENT_SCOPE)
+endfunction()
 
 # Warnings for our own code only, so vendored code (mlx, philo-viz) keeps its
 # own flags. Turn -Werror off with `cmake --compile-no-warning-as-error`.
@@ -134,71 +182,103 @@ endfunction()
 #   [PUBLIC_LIBS <lib>...] [PRIVATE_LIBS <lib>...]   other libraries
 #   [PACKAGES <pkg>...]     packages the installed config must find (X11)
 #   [OPTIONS <flag>...] [OUTPUT_NAME <name>]
-#   [REPLACEABLE]           CUSTOM_<NAME>_PATH / _INCLUDE_DIR use a prebuilt .a
+#   [PROVIDERS <provider>...]  choices for FT_<NAME>_PROVIDER (see below)
+#   [LIBC_SOURCES <file>...]   sources of the libc provider (none: empty library)
 #   [NO_DEFAULTS])
 #
 # Creates <name> and 42::<name>, installs it with <name>Config.cmake, and a
 # version file from version.txt, so other projects can find_package(<name>).
+#
+# With PROVIDERS, the cache variable FT_<NAME>_PROVIDER picks where 42::<name>
+# comes from (<NAME> is the upper-case name without "ft_", e.g. FT_PRINTF_...):
+#   bundled    built from this folder (the default)
+#   installed  find_package(<name>), e.g. from CMAKE_PREFIX_PATH
+#   prebuilt   FT_<NAME>_LIBRARY (a .a) with headers in FT_<NAME>_INCLUDE_DIR
+#   libc       LIBC_SOURCES, wrapping libc; needs FT_ALLOW_LIBC=ON
+# Projects always link 42::<name>, whatever the provider.
 function(ft_library name)
-  cmake_parse_arguments(PARSE_ARGV 1 A "STATIC;SHARED;REPLACEABLE;NO_DEFAULTS"
+  cmake_parse_arguments(PARSE_ARGV 1 A "STATIC;SHARED;NO_DEFAULTS"
     "EXCLUDE;OUTPUT_NAME"
-    "GLOB;SOURCES;INCLUDES;PUBLIC_DEPS;PRIVATE_DEPS;PUBLIC_LIBS;PRIVATE_LIBS;PACKAGES;OPTIONS")
+    "GLOB;SOURCES;INCLUDES;PUBLIC_DEPS;PRIVATE_DEPS;PUBLIC_LIBS;PRIVATE_LIBS;PACKAGES;OPTIONS;PROVIDERS;LIBC_SOURCES")
   _ft_include_dirs(includes ${A_INCLUDES})
   set(deps ${A_PUBLIC_DEPS} ${A_PRIVATE_DEPS})
   ft_require(${deps})
   list(TRANSFORM deps PREPEND "42::" OUTPUT_VARIABLE dep_targets)
 
-  if(A_REPLACEABLE)
-    string(TOUPPER "${name}" upper)
-    set(CUSTOM_${upper}_PATH "" CACHE FILEPATH
-      "Path to a prebuilt static ${name} library to use instead of this one")
-    set(CUSTOM_${upper}_INCLUDE_DIR "" CACHE PATH
-      "Header directory for CUSTOM_${upper}_PATH (default: this library's)")
-    if(CUSTOM_${upper}_PATH)
-      message(STATUS "Using external ${name}: ${CUSTOM_${upper}_PATH}")
-      if(CUSTOM_${upper}_INCLUDE_DIR)
-        set(includes "${CUSTOM_${upper}_INCLUDE_DIR}")
-      endif()
-      add_library(42::${name} STATIC IMPORTED GLOBAL)
-      # Static archives: users of this one also need its dependencies
-      set_target_properties(42::${name} PROPERTIES
-        IMPORTED_LOCATION "${CUSTOM_${upper}_PATH}"
-        INTERFACE_INCLUDE_DIRECTORIES "${includes}"
-        INTERFACE_LINK_LIBRARIES "${dep_targets};${A_PUBLIC_LIBS};${A_PRIVATE_LIBS}"
-      )
-      return()
+  set(provider bundled)
+  if(A_PROVIDERS)
+    _ft_provider(provider ${name} ${A_PROVIDERS})
+    string(TOUPPER "${name}" var)
+    string(REGEX REPLACE "^FT_" "" var "${var}")
+  endif()
+
+  if(provider STREQUAL "installed")
+    find_package(${name} CONFIG REQUIRED GLOBAL)
+    message(STATUS "Using installed ${name}: ${${name}_DIR}")
+    return()
+  endif()
+
+  if(provider STREQUAL "prebuilt")
+    set(FT_${var}_LIBRARY "" CACHE FILEPATH "Prebuilt static ${name} library")
+    set(FT_${var}_INCLUDE_DIR "${includes}" CACHE PATH "Headers of FT_${var}_LIBRARY")
+    if(NOT FT_${var}_LIBRARY)
+      message(FATAL_ERROR "FT_${var}_PROVIDER=prebuilt needs -DFT_${var}_LIBRARY=<lib.a>")
     endif()
+    message(STATUS "Using prebuilt ${name}: ${FT_${var}_LIBRARY}")
+    add_library(42::${name} STATIC IMPORTED GLOBAL)
+    # Static archives: users of this one also need its dependencies
+    set_target_properties(42::${name} PROPERTIES
+      IMPORTED_LOCATION "${FT_${var}_LIBRARY}"
+      INTERFACE_INCLUDE_DIRECTORIES "${FT_${var}_INCLUDE_DIR}"
+      INTERFACE_LINK_LIBRARIES "${dep_targets};${A_PUBLIC_LIBS};${A_PRIVATE_LIBS}"
+    )
+    return()
   endif()
 
-  set(type STATIC)
-  if(A_SHARED)
-    set(type SHARED)
-  endif()
-  _ft_collect_sources(sources "${A_GLOB}" "${A_SOURCES}" "${A_EXCLUDE}")
-  add_library(${name} ${type} ${sources})
-  add_library(42::${name} ALIAS ${name})
+  if(provider STREQUAL "libc" AND NOT A_LIBC_SOURCES)
+    # Nothing to replace libc with: an empty library, kept so that the
+    # projects linking 42::<name> and its installed config stay the same
+    message(STATUS "Using libc instead of ${name}")
+    add_library(${name} INTERFACE)
+    add_library(42::${name} ALIAS ${name})
+    set(deps)
+    set(headers)
+  else()
+    set(type STATIC)
+    if(A_SHARED)
+      set(type SHARED)
+    endif()
+    if(provider STREQUAL "libc")
+      message(STATUS "Using libc for ${name}")
+      _ft_collect_sources(sources "" "${A_LIBC_SOURCES}" "")
+    else()
+      _ft_collect_sources(sources "${A_GLOB}" "${A_SOURCES}" "${A_EXCLUDE}")
+    endif()
+    add_library(${name} ${type} ${sources})
+    add_library(42::${name} ALIAS ${name})
 
-  set(headers)
-  foreach(dir IN LISTS includes)
-    file(GLOB_RECURSE found CONFIGURE_DEPENDS "${dir}/*.h" "${dir}/*.hpp")
-    list(APPEND headers ${found})
-  endforeach()
-  if(headers)
-    target_sources(${name} PUBLIC
-      FILE_SET HEADERS BASE_DIRS ${includes} FILES ${headers})
-  endif()
+    set(headers)
+    foreach(dir IN LISTS includes)
+      file(GLOB_RECURSE found CONFIGURE_DEPENDS "${dir}/*.h" "${dir}/*.hpp")
+      list(APPEND headers ${found})
+    endforeach()
+    if(headers)
+      target_sources(${name} PUBLIC
+        FILE_SET HEADERS BASE_DIRS ${includes} FILES ${headers})
+    endif()
 
-  list(TRANSFORM A_PUBLIC_DEPS PREPEND "42::")
-  list(TRANSFORM A_PRIVATE_DEPS PREPEND "42::")
-  target_link_libraries(${name}
-    PUBLIC ${A_PUBLIC_DEPS} ${A_PUBLIC_LIBS}
-    PRIVATE ${A_PRIVATE_DEPS} ${A_PRIVATE_LIBS})
-  target_compile_options(${name} PRIVATE ${A_OPTIONS})
-  if(A_OUTPUT_NAME)
-    set_target_properties(${name} PROPERTIES OUTPUT_NAME "${A_OUTPUT_NAME}")
-  endif()
-  if(NOT A_NO_DEFAULTS)
-    ft_defaults(${name})
+    list(TRANSFORM A_PUBLIC_DEPS PREPEND "42::")
+    list(TRANSFORM A_PRIVATE_DEPS PREPEND "42::")
+    target_link_libraries(${name}
+      PUBLIC ${A_PUBLIC_DEPS} ${A_PUBLIC_LIBS}
+      PRIVATE ${A_PRIVATE_DEPS} ${A_PRIVATE_LIBS})
+    target_compile_options(${name} PRIVATE ${A_OPTIONS})
+    if(A_OUTPUT_NAME)
+      set_target_properties(${name} PROPERTIES OUTPUT_NAME "${A_OUTPUT_NAME}")
+    endif()
+    if(NOT A_NO_DEFAULTS)
+      ft_defaults(${name})
+    endif()
   endif()
 
   # Install, with a package config that finds what the library links

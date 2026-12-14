@@ -2,11 +2,22 @@ cmake_minimum_required(VERSION 3.24)
 project(cub3d LANGUAGES C)
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Ft.cmake")
 
-# Exactly one platform backend (src/pal/<name>.c) is compiled per target
+# Exactly one platform backend (src/pal/<name>.c) is compiled per target,
+# picked with -DCUB3D_PAL=<name>
+file(GLOB CUB3D_PALS CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/src/pal"
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/pal/*.c")
+list(TRANSFORM CUB3D_PALS REPLACE "\\.c$" "")
 if(FT_IS_3DS)
-	set(CUB3D_PAL "3ds")
+	set(CUB3D_PALS "3ds")
+	set(CUB3D_PAL "3ds" CACHE STRING "cub3d platform backend (src/pal/<name>.c)")
 else()
-	set(CUB3D_PAL "mlx")
+	set(CUB3D_PAL "mlx" CACHE STRING "cub3d platform backend (src/pal/<name>.c)")
+	list(REMOVE_ITEM CUB3D_PALS "3ds")
+endif()
+set_property(CACHE CUB3D_PAL PROPERTY STRINGS ${CUB3D_PALS})
+if(NOT CUB3D_PAL IN_LIST CUB3D_PALS)
+	list(JOIN CUB3D_PALS ", " CUB3D_PALS_TEXT)
+	message(FATAL_ERROR "CUB3D_PAL is '${CUB3D_PAL}', expected one of: ${CUB3D_PALS_TEXT}")
 endif()
 
 if(FT_IS_3DS)
