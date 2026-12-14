@@ -71,7 +71,12 @@ foreach(B_SRC ${B_FILES})
 endforeach()
 
 add_library (libb STATIC ${LIBB_OBJS})
-set_target_properties(libb PROPERTIES LINKER_LANGUAGE C)
+set_target_properties(libb PROPERTIES LINKER_LANGUAGE C OUTPUT_NAME b)
 
 add_library(42::libb ALIAS libb)
+
+## Install the compiler, libb and its manual
+install(TARGETS B RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS libb ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(FILES libb.3 DESTINATION ${CMAKE_INSTALL_MANDIR}/man3)
 
