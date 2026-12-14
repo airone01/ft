@@ -26,9 +26,9 @@ void find_horizontal_intersection(const player_data *player, t_ray *ray) {
   }
   ray->horizontal_x =
       player->pos_x + (player->pos_y - ray->horizontal_y) / tan(angle);
-  for (int safety = 0; safety < 1000 &&
-                       is_valid_and_walkable((int)floor(ray->horizontal_x),
-                                             (int)floor(ray->horizontal_y));
+  for (int safety = 0;
+       safety < 1000 && is_valid_and_walkable((int)floor(ray->horizontal_x),
+                                              (int)floor(ray->horizontal_y));
        safety++) {
     ray->horizontal_x += step_x;
     ray->horizontal_y += step_y;

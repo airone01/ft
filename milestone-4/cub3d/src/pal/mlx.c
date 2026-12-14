@@ -131,8 +131,8 @@ void pal_string_put(int x, int y, color c, const char *str) {
 
 bool pal_load_img(const char *path, t_texture *out) {
   *out = (t_texture){0};
-  out->img = mlx_xpm_file_to_image(pal.dat, (char *)path, &out->width,
-                                   &out->height);
+  out->img =
+      mlx_xpm_file_to_image(pal.dat, (char *)path, &out->width, &out->height);
   if (!out->img)
     return false;
   out->addr = mlx_get_data_addr(out->img, &out->bits_per_pixel,

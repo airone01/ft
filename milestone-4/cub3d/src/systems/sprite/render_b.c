@@ -37,8 +37,8 @@ static void calculate_sprite_transform(const t_sprite *sprite,
       r->inv_det * (pl->dir_y * r->sprite_x - pl->dir_x * r->sprite_y);
   r->transform_y =
       r->inv_det * (-pl->plane_y * r->sprite_x + pl->plane_x * r->sprite_y);
-  r->sprite_screen_x = (int)((gamed.win_width / 2) *
-                             (1 - r->transform_x / r->transform_y));
+  r->sprite_screen_x =
+      (int)((gamed.win_width / 2) * (1 - r->transform_x / r->transform_y));
 }
 
 /*
@@ -70,8 +70,8 @@ static void draw_sprite_column(const t_sprite_render *r,
     return;
   int tex_x = (stripe - r->draw_start_x) * texture->width / r->sprite_width;
   int y = r->draw_start_y < 0 ? 0 : r->draw_start_y;
-  int end_y = r->draw_end_y >= gamed.win_height ? gamed.win_height - 1
-                                                : r->draw_end_y;
+  int end_y =
+      r->draw_end_y >= gamed.win_height ? gamed.win_height - 1 : r->draw_end_y;
   for (; y < end_y; y++) {
     int tex_y = (y - r->draw_start_y) * texture->height / r->sprite_height;
     color c = get_pixel_color(texture, tex_x, tex_y);

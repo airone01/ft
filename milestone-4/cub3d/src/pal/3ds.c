@@ -167,10 +167,10 @@ static uint32_t parse_xpm_color(const char *s) {
     const char *name;
     uint32_t rgb;
   } names[] = {
-      {"None", 0x000000},    {"black", 0x000000},   {"white", 0xFFFFFF},
-      {"red", 0xFF0000},     {"green", 0x00FF00},   {"blue", 0x0000FF},
-      {"cyan", 0x00FFFF},    {"magenta", 0xFF00FF}, {"yellow", 0xFFFF00},
-      {"gray", 0xBEBEBE},    {"grey", 0xBEBEBE},    {"MediumBlue", 0x0000CD},
+      {"None", 0x000000}, {"black", 0x000000},   {"white", 0xFFFFFF},
+      {"red", 0xFF0000},  {"green", 0x00FF00},   {"blue", 0x0000FF},
+      {"cyan", 0x00FFFF}, {"magenta", 0xFF00FF}, {"yellow", 0xFFFF00},
+      {"gray", 0xBEBEBE}, {"grey", 0xBEBEBE},    {"MediumBlue", 0x0000CD},
   };
 
   if (s[0] == '#')

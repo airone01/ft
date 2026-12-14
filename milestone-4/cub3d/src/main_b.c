@@ -17,8 +17,8 @@
 */
 int register_systems(void) {
   static const game_system *systems[] = {
-      &SYS_MAP,    &SYS_TEXTURES, &SYS_PLAYER,  &SYS_DOOR,  &SYS_RENDER,
-      &SYS_SPRITE, &SYS_MINIMAP,  &SYS_MOUSE,   &SYS_FPS,
+      &SYS_MAP,    &SYS_TEXTURES, &SYS_PLAYER, &SYS_DOOR, &SYS_RENDER,
+      &SYS_SPRITE, &SYS_MINIMAP,  &SYS_MOUSE,  &SYS_FPS,
   };
 
   for (size_t i = 0; i < sizeof(systems) / sizeof(*systems); i++)
