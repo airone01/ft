@@ -11,13 +11,14 @@ from the repository root. Projects with options of their own have a
   [Ninja](https://ninja-build.org/) for the presets.
 - For some projects:
 
-  | Project               | Needs                                                              |
-  | --------------------- | ------------------------------------------------------------------ |
-  | minilibx (fdf, cub3d) | X11 and Xext development files, `patch`                            |
-  | minishell             | `pkg-config` and readline                                          |
-  | libasm                | `nasm`                                                             |
-  | B (`pcc/b`)           | `bison`, `flex`, and binutils that can assemble 32-bit (`as --32`) |
-  | cub3d for the 3DS     | devkitARM (see [its guide](milestone-4/cub3d/3DS_README.md))       |
+  | Project               | Needs                                                                                 |
+  | --------------------- | ------------------------------------------------------------------------------------- |
+  | minilibx (fdf, cub3d) | X11 and Xext development files, `patch`                                               |
+  | ... with SDL2         | SDL2 development files instead of X11 (see [minilibx](central/minilibx/COMPILING.md)) |
+  | minishell             | `pkg-config` and readline                                                             |
+  | libasm                | `nasm`                                                                                |
+  | B (`pcc/b`)           | `bison`, `flex`, and binutils that can assemble 32-bit (`as --32`)                    |
+  | cub3d for the 3DS     | devkitARM (see [its guide](milestone-4/cub3d/3DS_README.md))                          |
 
 With [Nix](https://nixos.org/), `nix develop` gives a shell with all of these.
 
@@ -40,6 +41,7 @@ project, name its target, e.g. `cmake --build --preset dev --target fdf`.
 | `debug`   | `build_debug/`   | No optimisation (`Debug`)                                |
 | `release` | `build_release/` | Optimised (`Release`)                                    |
 | `libc`    | `build_libc/`    | `dev`, with libc instead of ft_printf, gnl and ft_malloc |
+| `sdl2`    | `build_sdl2/`    | `dev`, with SDL2 instead of X11 for minilibx and cub3d   |
 | `3ds`     | `build_3ds/`     | cub3d for the Nintendo 3DS                               |
 
 Without Ninja, skip the presets and pick a build directory yourself:
@@ -63,7 +65,8 @@ Pass options when configuring, e.g. `cmake --preset dev -DFT_ALLOW_LIBC=ON`.
 | `FT_PRINTF_PROVIDER`            | `bundled`        | Where ft_printf comes from                               |
 | `FT_GNL_PROVIDER`               | `bundled`        | Where get_next_line comes from                           |
 | `FT_MALLOC_PROVIDER`            | `bundled`        | Where ft_malloc comes from                               |
-| `CUB3D_PAL`                     | `mlx`            | cub3d's platform backend                                 |
+| `FT_MLX_BACKEND`                | `x11`            | What minilibx draws with: `x11` or `sdl2`                |
+| `CUB3D_PAL`                     | `mlx`            | cub3d's platform backend: `mlx` or `sdl2`                |
 
 Our own code is compiled with `-Wall -Wextra -Wpedantic` and `-Werror`.
 
@@ -120,7 +123,8 @@ Every project above is also a package of the flake, named after the project:
 `fdf-map-converter`, `ft_ls`, `ft_malloc`, `ft_ping`, `ft_printf`,
 `get_next_line`, `hotrace`, `libasm`, `libft`, `libunit`, `minilibx`,
 `minishell`, `nm`, `philo`, `philo-viz`, `pipex`, `push_swap` and `rush00` to
-`rush02`. `libasm` and `b` are x86-64 only.
+`rush02`. `libasm` and `b` are x86-64 only. `minilibx-sdl2`, `fdf-sdl2` and
+`cub3d-sdl2` are the SDL2 builds.
 
 ```bash
 nix build .#fdf        # result/bin/fdf
@@ -132,6 +136,7 @@ helper from [`tools/ft-package.nix`](tools/ft-package.nix).
 
 ## Project-specific options
 
+- [minilibx](central/minilibx/COMPILING.md): X11 or SDL2
 - [cub3d](milestone-4/cub3d/COMPILING.md): platform backend, and the 3DS build
 - [libft](milestone-0/libft/COMPILING.md)
 - [ft_printf](milestone-1/ft_printf/COMPILING.md)

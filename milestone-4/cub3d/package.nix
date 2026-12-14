@@ -15,20 +15,31 @@ in {
     pkgs,
     system,
     ...
-  }: {
+  }: let
+    cub3d = args:
+      mkFtPackage ({
+          dir = "milestone-4/cub3d";
+          inherit (meta) description;
+          mainProgram = "cub3d_bonus";
+
+          postInstall = ''
+            mkdir -p $out/share/cub3d
+            cp -r ../milestone-4/cub3d/assets/{maps,textures} $out/share/cub3d/
+          '';
+        }
+        // args);
+  in {
     packages = {
       # Installs cub3d and cub3d_bonus, plus the maps and textures in
       # share/cub3d. Run e.g. `cub3d_bonus $out/share/cub3d/maps/games/<map>.cub`
-      cub3d = mkFtPackage {
-        dir = "milestone-4/cub3d";
-        inherit (meta) description;
-        deps = ["libft" "ft_printf" "get_next_line" "minilibx"];
-        mainProgram = "cub3d_bonus";
+      cub3d = cub3d {deps = ["libft" "ft_printf" "get_next_line" "minilibx"];};
 
-        postInstall = ''
-          mkdir -p $out/share/cub3d
-          cp -r ../milestone-4/cub3d/assets/{maps,textures} $out/share/cub3d/
-        '';
+      # With the SDL2 PAL (CUB3D_PAL=sdl2): no MiniLibX
+      cub3d-sdl2 = cub3d {
+        pname = "cub3d-sdl2";
+        deps = ["libft" "ft_printf" "get_next_line"];
+        buildInputs = [pkgs.SDL2];
+        cmakeFlags = [(lib.cmakeFeature "CUB3D_PAL" "sdl2")];
       };
 
       # The 3DS build cross-compiles its libraries too, so it builds from the
@@ -39,7 +50,6 @@ in {
           overlays = [inputs.devkitNix.overlays.default];
         };
       in
-        lib.warn "The 3DS port of cub3d may take a while to build, as devkitPro needs to be downloaded"
         pkgs'.devkitNix.stdenvARM.mkDerivation {
           pname = "cub3d-3ds";
           inherit version meta;

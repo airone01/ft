@@ -29,7 +29,39 @@ foreach(p IN LISTS PATCHES)
   endif()
 endforeach()
 
+## Backend
+
+# FT_MLX_BACKEND picks what 42::mlx draws with. Both build the same mlx.h:
+#   x11   the MiniLibX itself (default)
+#   sdl2  sdl2/, the MiniLibX API on top of SDL2
+set(FT_MLX_BACKEND "x11" CACHE STRING "What the MiniLibX draws with: x11 or sdl2")
+set_property(CACHE FT_MLX_BACKEND PROPERTY STRINGS x11 sdl2)
+if(NOT FT_MLX_BACKEND MATCHES "^(x11|sdl2)$")
+  message(FATAL_ERROR "FT_MLX_BACKEND is '${FT_MLX_BACKEND}', expected x11 or sdl2")
+endif()
+
 ## Library
+
+if(FT_MLX_BACKEND STREQUAL "sdl2")
+  find_package(SDL2 CONFIG REQUIRED)
+  message(STATUS "MiniLibX backend: SDL2 ${SDL2_VERSION}")
+
+  # Public headers: only the API, not the X11 internals of mlx_int.h
+  set(MLX_SDL2_INCLUDES "${CMAKE_CURRENT_BINARY_DIR}/mlx_sdl2_includes")
+  file(REMOVE_RECURSE "${MLX_SDL2_INCLUDES}")
+  file(COPY "${PATCHED_DIR}/includes/mlx.h" "${PATCHED_DIR}/includes/mlx_hook.h"
+    DESTINATION "${MLX_SDL2_INCLUDES}")
+
+  # src/mlx_rgb.c is the X11 color table, built against sdl2/mlx_int.h
+  ft_library(mlx GLOB "sdl2/*.c" SOURCES "${PATCHED_DIR}/src/mlx_rgb.c"
+    INCLUDES "${MLX_SDL2_INCLUDES}"
+    PUBLIC_LIBS m
+    PRIVATE_LIBS SDL2::SDL2
+    PACKAGES SDL2
+  )
+  target_include_directories(mlx PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdl2")
+  return()
+endif()
 
 file(GLOB_RECURSE MLX_SOURCES "${PATCHED_DIR}/src/*.c")
 

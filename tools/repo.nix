@@ -86,6 +86,8 @@ in {
         libxext
         libxext.dev
         xorgproto # needed by FindX11.cmake
+        ## SDL2, for FT_MLX_BACKEND=sdl2 and CUB3D_PAL=sdl2
+        SDL2
 
         # Test
         valgrind

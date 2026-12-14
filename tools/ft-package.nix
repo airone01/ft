@@ -32,6 +32,7 @@ in {
       nativeBuildInputs ? [],
       buildInputs ? [],
       propagatedBuildInputs ? [],
+      cmakeFlags ? [],
       # Runs the project's ctest tests
       doCheck ? false,
       mainProgram ? null,
@@ -63,7 +64,7 @@ in {
             fileset = lib.fileset.unions [project (root + "/cmake")];
           };
           cmakeDir = "../${dir}";
-          cmakeFlags = [(lib.cmakeBool "BUILD_TESTING" doCheck)];
+          cmakeFlags = [(lib.cmakeBool "BUILD_TESTING" doCheck)] ++ cmakeFlags;
 
           nativeBuildInputs = [pkgs.cmake] ++ nativeBuildInputs;
           buildInputs = buildInputs ++ lib.optionals (!library) depPackages;
