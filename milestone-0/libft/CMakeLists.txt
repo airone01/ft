@@ -8,8 +8,9 @@ if(NOT FT_IS_3DS)
   set(LIBFT_DEPS ft_malloc)
 endif()
 
-ft_library(libft REPLACEABLE GLOB "src/*.c" PUBLIC_DEPS ${LIBFT_DEPS}
-  OUTPUT_NAME ft)
+# No libc provider: libc has no ft_split, ft_lst*, ft_itoa...
+ft_library(libft GLOB "src/*.c" PUBLIC_DEPS ${LIBFT_DEPS} OUTPUT_NAME ft
+  PROVIDERS bundled installed prebuilt)
 
 ft_tests(libft LINK 42::libft NAMES
   atoi

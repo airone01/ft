@@ -39,6 +39,18 @@
       }
     },
     {
+      "name": "libc",
+      "displayName": "Development, with libc instead of ft_printf, gnl and ft_malloc",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build_libc",
+      "cacheVariables": {
+        "FT_ALLOW_LIBC": "ON",
+        "FT_PRINTF_PROVIDER": "libc",
+        "FT_GNL_PROVIDER": "libc",
+        "FT_MALLOC_PROVIDER": "libc"
+      }
+    },
+    {
       "name": "3ds",
       "displayName": "Nintendo 3DS (needs DEVKITPRO, e.g. `nix develop .#threeDS`)",
       "inherits": "base",
@@ -63,6 +75,10 @@
       "configurePreset": "release"
     },
     {
+      "name": "libc",
+      "configurePreset": "libc"
+    },
+    {
       "name": "3ds",
       "configurePreset": "3ds"
     }
@@ -78,6 +94,13 @@
     {
       "name": "debug",
       "configurePreset": "debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "libc",
+      "configurePreset": "libc",
       "output": {
         "outputOnFailure": true
       }
