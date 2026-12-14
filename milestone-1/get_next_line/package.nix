@@ -9,7 +9,12 @@ _: {
       pname = "get_next_line";
       version = lib.trim (builtins.readFile ./version.txt);
 
-      src = ./.;
+      # This project plus the shared CMake helpers it includes
+      src = lib.fileset.toSource {
+        root = ../..;
+        fileset = lib.fileset.unions [./. ../../cmake];
+      };
+      cmakeDir = "../milestone-1/get_next_line";
 
       nativeBuildInputs = [
         pkgs.cmake

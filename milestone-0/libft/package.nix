@@ -9,7 +9,12 @@ _: {
       pname = "libft";
       version = lib.trim (builtins.readFile ./version.txt);
 
-      src = ./.;
+      # This project plus the shared CMake helpers it includes
+      src = lib.fileset.toSource {
+        root = ../..;
+        fileset = lib.fileset.unions [./. ../../cmake];
+      };
+      cmakeDir = "../milestone-0/libft";
 
       nativeBuildInputs = with pkgs; [cmake];
       # libft links ft_malloc publicly, so packages using libft need it too

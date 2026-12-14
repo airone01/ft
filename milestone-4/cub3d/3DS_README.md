@@ -59,14 +59,18 @@ Ninja.
 ### Build the Homebrew
 
 ```bash
-# Prepare the build directory
+# Prepare the build directory, using the `3ds` preset from CMakePresets.json
 # (run this from the repository root)
-# (if you don't have/want Ninja, drop the `-G Ninja` params)
-cmake -B build_3ds -G Ninja -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake
-# Build the bomebrew
-cmake --build build_3ds/ --target cub3d
-# This output 'cub3d.3dsx' (and other files) in 'build/milestone-4/cub3d/'.
+cmake --preset 3ds
+# Build the homebrew
+cmake --build --preset 3ds
+# This outputs 'cub3d.3dsx' and 'cub3d.smdh' in 'build_3ds/milestone-4/cub3d/',
+# and the ELF in 'build_3ds/bin/cub3d.elf'.
 ```
+
+Without the preset (e.g. without Ninja), the equivalent is
+`cmake -B build_3ds -DCMAKE_TOOLCHAIN_FILE=$DEVKITPRO/cmake/3DS.cmake`, then
+`cmake --build build_3ds --target cub3d`.
 
 ### Emulation
 
@@ -74,9 +78,9 @@ You can run the Homebrew with your preferred emulator. I recommended[^1]
 [Azahar](https://azahar-emu.org/).
 
 ```bash
-azahar build/milestone-4/cub3d/cub3d.3dsx
+azahar build_3ds/milestone-4/cub3d/cub3d.3dsx
 # Or with 'nix run'
-nix run nixpkgs#azahar -- build/milestone-4/cub3d/cub3d.3dsx
+nix run nixpkgs#azahar -- build_3ds/milestone-4/cub3d/cub3d.3dsx
 ```
 
 ## Controls

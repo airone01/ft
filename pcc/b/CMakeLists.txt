@@ -6,8 +6,9 @@
 # - Assemble .s files into i386 .o objects
 # - Link them into libb.a
 
-cmake_minimum_required(VERSION 3.20)
-project(B C)
+cmake_minimum_required(VERSION 3.24)
+project(B LANGUAGES C)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Ft.cmake")
 
 ## Bison and Flex
 find_package(BISON REQUIRED)
@@ -38,6 +39,7 @@ add_executable(B
 )
 
 target_compile_definitions(B PRIVATE FT_B_OPTI)
+ft_defaults(B)
 target_include_directories(B PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
   "${CMAKE_CURRENT_BINARY_DIR}" # y.tab.h is there

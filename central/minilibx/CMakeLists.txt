@@ -1,11 +1,6 @@
-cmake_minimum_required(VERSION 3.20)
-project(mlx C)
-
-# Same standard as monorepo root when built on its own
-if(NOT DEFINED CMAKE_C_STANDARD)
-  set(CMAKE_C_STANDARD 99)
-  set(CMAKE_C_STANDARD_REQUIRED ON)
-endif()
+cmake_minimum_required(VERSION 3.24)
+project(mlx LANGUAGES C)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Ft.cmake")
 
 ## Patch phase
 
@@ -34,48 +29,26 @@ foreach(p IN LISTS PATCHES)
   endif()
 endforeach()
 
-## Compilation phase
+## Library
 
 file(GLOB_RECURSE MLX_SOURCES "${PATCHED_DIR}/src/*.c")
-add_library(mlx STATIC ${MLX_SOURCES})
-include(GNUInstallDirs)
 
-target_compile_options(mlx PRIVATE
-  -O3
-  -w # TODO: Fix the MLX and make patch files instead of suppressing all warns
-)
-target_include_directories(mlx PUBLIC
-  $<BUILD_INTERFACE:${PATCHED_DIR}/includes>
-  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
-)
-set_target_properties(mlx PROPERTIES
-  OUTPUT_NAME "mlx"
-)
-
-## Linking phase
-
-target_link_libraries(mlx PUBLIC
-  m # math
-)
 if(APPLE)
   # TODO: Check on OSX
-  target_link_libraries(mlx PRIVATE
-    "-framework OpenGL"
-    "-framework AppKit"
-  )
+  set(MLX_PLATFORM_LIBS "-framework OpenGL" "-framework AppKit")
+  set(MLX_PACKAGES)
 else()
   find_package(X11 REQUIRED)
-  target_link_libraries(mlx PRIVATE
-    X11::X11
-    X11::Xext
-  )
+  set(MLX_PLATFORM_LIBS X11::X11 X11::Xext)
+  set(MLX_PACKAGES X11)
 endif()
 
-## Install phase
-
-install(TARGETS mlx EXPORT mlxConfig ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(DIRECTORY "${PATCHED_DIR}/includes/" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(EXPORT mlxConfig NAMESPACE 42:: FILE mlxConfig.cmake
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mlx)
-
-add_library(42::mlx ALIAS mlx)
+# Vendored code: no ft_defaults() warnings
+# TODO: Fix the MLX and make patch files instead of suppressing all warns
+ft_library(mlx SOURCES ${MLX_SOURCES} INCLUDES "${PATCHED_DIR}/includes"
+  PUBLIC_LIBS m
+  PRIVATE_LIBS ${MLX_PLATFORM_LIBS}
+  PACKAGES ${MLX_PACKAGES}
+  OPTIONS -w
+  NO_DEFAULTS
+)

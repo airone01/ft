@@ -392,10 +392,18 @@ You can build all[^3] the projects in this monorepo using
 [CMake](https://cmake.org/).
 
 ```bash
-# Example usage
-cmake -B build -G Ninja
-ninja -C build
+# Configure, build and test with the presets from CMakePresets.json
+# (dev, debug, release, 3ds; `cmake --list-presets` lists them)
+cmake --preset dev
+cmake --build --preset dev
+ctest --preset dev
 ```
+
+Every project can also be built on its own (e.g. `cmake -S milestone-2/fdf -B
+build_fdf`), using installed libraries found with `find_package`. Shared CMake
+helpers live in [`cmake/Ft.cmake`](./cmake/Ft.cmake). Prebuilt replacements for
+libft, ft_printf and gnl can be passed with `-DCUSTOM_<LIB>_PATH=<lib.a>` and
+`-DCUSTOM_<LIB>_INCLUDE_DIR=<dir>` (`<LIB>` is `LIBFT`, `FT_PRINTF` or `GNL`).
 
 ### 3DS
 

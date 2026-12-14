@@ -10,7 +10,12 @@
       pname = "fdf";
       version = lib.trim (builtins.readFile ./version.txt);
 
-      src = ./.;
+      # This project plus the shared CMake helpers it includes
+      src = lib.fileset.toSource {
+        root = ../..;
+        fileset = lib.fileset.unions [./. ../../cmake];
+      };
+      cmakeDir = "../milestone-2/fdf";
 
       nativeBuildInputs = [pkgs.cmake];
       buildInputs = [
@@ -25,7 +30,7 @@
 
       postInstall = ''
         mkdir -p $out/share/fdf
-        cp -r ../test_maps $out/share/fdf/maps
+        cp -r ../milestone-2/fdf/test_maps $out/share/fdf/maps
       '';
 
       meta = {
