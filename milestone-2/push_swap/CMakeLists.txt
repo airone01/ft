@@ -13,4 +13,4 @@ ft_defaults(ps_common)
 
 ft_executable(push_swap SOURCES "src/_main.c" LIBS ps_common)
 ft_executable(push_swap_checker SOURCES "src/checker.c" LIBS ps_common
-  OUTPUT_NAME checker)
+  OUTPUT_NAME push_swapp_checker)
