@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(ft_printf C)
 
 if (CUSTOM_FT_PRINTF_PATH)
-  messagge(STATUS "Using external ft_printf: ${CUSTOM_FT_PRINTF_PATH}")
+  message(STATUS "Using external ft_printf: ${CUSTOM_FT_PRINTF_PATH}")
 
   add_library(42::ft_printf STATIC IMPORTED GLOBAL)
   set_target_properties(42::ft_printf PROPERTIES
