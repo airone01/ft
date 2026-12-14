@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.20)
 project(mlx C)
 
+# Same standard as monorepo root when built on its own
+if(NOT DEFINED CMAKE_C_STANDARD)
+  set(CMAKE_C_STANDARD 99)
+  set(CMAKE_C_STANDARD_REQUIRED ON)
+endif()
+
 ## Patch phase
 
 set(PATCHED_DIR "${CMAKE_CURRENT_BINARY_DIR}/mlx_patched")
@@ -46,11 +52,6 @@ set_target_properties(mlx PROPERTIES
 target_link_libraries(mlx PUBLIC
   m # math
 )
-if(NOT CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
-  target_link_libraries(libft PUBLIC
-    42::ft_malloc
-  )
-endif()
 if(APPLE)
   # TODO: Check on OSX
   target_link_libraries(mlx PRIVATE
@@ -68,7 +69,7 @@ endif()
 ## Install phase
 
 install(TARGETS mlx EXPORT mlxConfig ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(DIRECTORY includes/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY "${PATCHED_DIR}/includes/" DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(EXPORT mlxConfig NAMESPACE 42:: FILE mlxConfig.cmake
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/mlx)
 

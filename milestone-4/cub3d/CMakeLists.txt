@@ -1,11 +1,28 @@
 cmake_minimum_required(VERSION 3.20)
 project(cub3d C)
 
+# Same standard as monorepo root when built on its own
+if(NOT DEFINED CMAKE_C_STANDARD)
+	set(CMAKE_C_STANDARD 99)
+	set(CMAKE_C_STANDARD_REQUIRED ON)
+endif()
+
 # Exactly one platform backend (src/pal/<name>.c) is compiled per target
 if(CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
 	set(CUB3D_PAL "3ds")
 else()
 	set(CUB3D_PAL "mlx")
+endif()
+
+# Outside monorepo, use installed libs
+foreach(dep libft ft_printf gnl)
+	if(NOT TARGET 42::${dep})
+		find_package(${dep} CONFIG REQUIRED)
+	endif()
+endforeach()
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS" AND NOT TARGET 42::mlx)
+	find_package(X11 REQUIRED) # mlxConfig links X11::X11 and X11::Xext
+	find_package(mlx CONFIG REQUIRED)
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
