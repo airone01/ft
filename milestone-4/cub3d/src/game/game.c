@@ -53,8 +53,7 @@ int game_run(void) {
     pal_free();
     return 1;
   }
-  if (pal_open_window(gamed.win_width, gamed.win_height,
-                      "~~~ kyubu kui ~~~")) {
+  if (pal_open_window(gamed.win_width, gamed.win_height, "~~~ kyubu kui ~~~")) {
     game_systems_free();
     pal_free();
     return 1;

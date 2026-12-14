@@ -107,8 +107,8 @@ static void sys_minimap_draw(void) {
   const player_data *pl = player_dat();
   t_minimap mm;
 
-  mm.origin = (vec2){MINIMAP_MARGIN,
-                     gamed.win_height - MINIMAP_SIZE - MINIMAP_MARGIN};
+  mm.origin =
+      (vec2){MINIMAP_MARGIN, gamed.win_height - MINIMAP_SIZE - MINIMAP_MARGIN};
   mm.cell_size = MINIMAP_SIZE / MINIMAP_SCALE;
   mm.scroll = (vec2){(int)(pl->pos_x * mm.cell_size) - MINIMAP_SIZE / 2,
                      (int)(pl->pos_y * mm.cell_size) - MINIMAP_SIZE / 2};

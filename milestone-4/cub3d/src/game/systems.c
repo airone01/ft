@@ -1,5 +1,5 @@
-#include "game.h"
 #include "ft_printf.h"
+#include "game.h"
 #include <string.h>
 
 int game_add_system(const game_system *sys) {
