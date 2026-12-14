@@ -12,6 +12,8 @@ _: {
       src = ./.;
 
       nativeBuildInputs = with pkgs; [cmake];
+      # libft links ft_malloc publicly, so packages using libft need it too
+      propagatedBuildInputs = [config.packages.ft_malloc];
 
       doCheck = true;
       cmakeFlags = [(pkgs.lib.cmakeBool "BUILD_TESTING" finalAttrs.doCheck)];

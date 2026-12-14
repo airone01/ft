@@ -13,9 +13,9 @@ target_include_directories(ft_malloc PUBLIC
 )
 target_compile_options(ft_malloc PRIVATE -O3)
 
-install(TARGETS ft_malloc EXPORT mallocConfig ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+install(TARGETS ft_malloc EXPORT ft_mallocConfig ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(DIRECTORY includes/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(EXPORT mallocConfig NAMESPACE 42:: FILE mallocConfig.cmake
+install(EXPORT ft_mallocConfig NAMESPACE 42:: FILE ft_mallocConfig.cmake
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ft_malloc)
 
 add_executable(ex_dump "examples/dump.c")

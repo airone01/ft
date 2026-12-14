@@ -32,14 +32,29 @@ else()
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
   )
   if(NOT CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS")
+    # In the monorepo, ft_malloc is added after libft, so only look for an
+    # installed one when libft is built on its own
+    if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+      find_package(ft_malloc CONFIG REQUIRED)
+    endif()
     target_link_libraries(libft PUBLIC
       42::ft_malloc
     )
   endif()
 
-  install(TARGETS libft EXPORT libftConfig ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+  install(TARGETS libft EXPORT libftTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
   install(DIRECTORY includes/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-  install(EXPORT libftConfig NAMESPACE 42:: FILE libftConfig.cmake
+  install(EXPORT libftTargets NAMESPACE 42:: FILE libftTargets.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libft)
+  # libft links 42::ft_malloc publicly, so its users must find it too
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/libftConfig.cmake" [=[
+include(CMakeFindDependencyMacro)
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Nintendo3DS" AND NOT TARGET 42::ft_malloc)
+  find_dependency(ft_malloc CONFIG)
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/libftTargets.cmake")
+]=])
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libftConfig.cmake"
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libft)
 
   if(BUILD_TESTING)
