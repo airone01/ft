@@ -51,6 +51,16 @@
       }
     },
     {
+      "name": "sdl2",
+      "displayName": "Development, with SDL2 instead of X11 (MiniLibX and cub3d)",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build_sdl2",
+      "cacheVariables": {
+        "FT_MLX_BACKEND": "sdl2",
+        "CUB3D_PAL": "sdl2"
+      }
+    },
+    {
       "name": "3ds",
       "displayName": "Nintendo 3DS (needs DEVKITPRO, e.g. `nix develop .#threeDS`)",
       "inherits": "base",
@@ -79,6 +89,10 @@
       "configurePreset": "libc"
     },
     {
+      "name": "sdl2",
+      "configurePreset": "sdl2"
+    },
+    {
       "name": "3ds",
       "configurePreset": "3ds"
     }
@@ -101,6 +115,13 @@
     {
       "name": "libc",
       "configurePreset": "libc",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "sdl2",
+      "configurePreset": "sdl2",
       "output": {
         "outputOnFailure": true
       }

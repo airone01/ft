@@ -49,14 +49,16 @@ else()
 	add_library(cub3d_common OBJECT ${CUB3D_COMMON_SOURCES})
 	target_include_directories(cub3d_common PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/includes")
 	target_compile_options(cub3d_common PUBLIC -Wno-cast-function-type)
-	ft_require(libft ft_printf gnl mlx)
-	target_link_libraries(cub3d_common PUBLIC
-		42::libft
-		42::ft_printf
-		42::gnl
-		42::mlx
-		m
-	)
+	ft_require(libft ft_printf gnl)
+	target_link_libraries(cub3d_common PUBLIC 42::libft 42::ft_printf 42::gnl m)
+	# What the PAL draws with
+	if(CUB3D_PAL STREQUAL "mlx")
+		ft_require(mlx)
+		target_link_libraries(cub3d_common PUBLIC 42::mlx)
+	elseif(CUB3D_PAL STREQUAL "sdl2")
+		find_package(SDL2 CONFIG REQUIRED)
+		target_link_libraries(cub3d_common PUBLIC SDL2::SDL2)
+	endif()
 	ft_defaults(cub3d_common)
 
 	ft_executable(cub3d GLOB "src/*_m.c" LIBS cub3d_common)
