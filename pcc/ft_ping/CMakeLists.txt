@@ -1,12 +1,5 @@
-cmake_minimum_required(VERSION 3.20)
-project(ft_ping C)
+cmake_minimum_required(VERSION 3.24)
+project(ft_ping LANGUAGES C)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Ft.cmake")
 
-file(GLOB_RECURSE FT_PING_SOURCES CONFIGURE_DEPENDS "src/*.c")
-
-add_executable(ft_ping ${FT_PING_SOURCES})
-target_include_directories(ft_ping PRIVATE
-  "${CMAKE_CURRENT_SOURCE_DIR}/src"
-)
-
-include(GNUInstallDirs)
-install(TARGETS ft_ping DESTINATION ${CMAKE_INSTALL_BINDIR})
+ft_executable(ft_ping GLOB "src/*.c" INCLUDES src)

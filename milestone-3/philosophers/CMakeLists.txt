@@ -1,13 +1,5 @@
-cmake_minimum_required(VERSION 3.20)
-project(philo C)
+cmake_minimum_required(VERSION 3.24)
+project(philo LANGUAGES C)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Ft.cmake")
 
-file(GLOB_RECURSE PHILOSOPHERS_SOURCES CONFIGURE_DEPENDS "src/*.c")
-
-add_executable(philo ${PHILOSOPHERS_SOURCES})
-target_include_directories(philo PRIVATE
-  "${CMAKE_CURRENT_SOURCE_DIR}/includes"
-)
-target_link_libraries(philo PRIVATE 42::libft)
-
-include(GNUInstallDirs)
-install(TARGETS philo DESTINATION ${CMAKE_INSTALL_BINDIR})
+ft_executable(philo GLOB "src/*.c" DEPS libft)

@@ -1,14 +1,7 @@
-cmake_minimum_required(VERSION 3.20)
-project(philo-viz CXX)
+cmake_minimum_required(VERSION 3.24)
+project(philo-viz LANGUAGES CXX)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Ft.cmake")
 
-file(GLOB_RECURSE PHILO_VIZ_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
-
-add_executable(philo-viz ${PHILO_VIZ_SOURCES})
+# Vendored code: no ft_defaults() warnings
 # TODO: Fix and make patch files instead
-target_compile_options(philo-viz PRIVATE -w)
-target_include_directories(philo-viz PRIVATE
-  "${CMAKE_CURRENT_SOURCE_DIR}/includes"
-)
-
-include(GNUInstallDirs)
-install(TARGETS philo-viz DESTINATION ${CMAKE_INSTALL_BINDIR})
+ft_executable(philo-viz GLOB "src/*.cpp" OPTIONS -w NO_DEFAULTS)

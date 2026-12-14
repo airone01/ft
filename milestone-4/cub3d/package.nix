@@ -23,7 +23,12 @@ in {
         pname = "cub3d";
         inherit version meta;
 
-        src = ./.;
+        # This project plus the shared CMake helpers it includes
+        src = lib.fileset.toSource {
+          root = ../..;
+          fileset = lib.fileset.unions [./. ../../cmake];
+        };
+        cmakeDir = "../milestone-4/cub3d";
 
         nativeBuildInputs = [pkgs.cmake];
         buildInputs = [
@@ -38,7 +43,7 @@ in {
 
         postInstall = ''
           mkdir -p $out/share/cub3d
-          cp -r ../assets/maps ../assets/textures $out/share/cub3d/
+          cp -r ../milestone-4/cub3d/assets/{maps,textures} $out/share/cub3d/
         '';
       };
 
@@ -59,7 +64,7 @@ in {
             root = ../..;
             fileset = lib.fileset.unions [
               ../../CMakeLists.txt
-              ../../tools
+              ../../cmake
               ../../milestone-0/libft
               ../../milestone-1/ft_printf
               ../../milestone-1/get_next_line

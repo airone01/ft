@@ -9,7 +9,12 @@ _: {
       pname = "libasm";
       version = lib.trim (builtins.readFile ./version.txt);
 
-      src = ./.;
+      # This project plus the shared CMake helpers it includes
+      src = lib.fileset.toSource {
+        root = ../..;
+        fileset = lib.fileset.unions [./. ../../cmake];
+      };
+      cmakeDir = "../pcc/libasm";
 
       nativeBuildInputs = [pkgs.cmake pkgs.nasm];
 

@@ -8,7 +8,12 @@ _: {
       pname = "minilibx";
       version = "0.0.0";
 
-      src = ./.;
+      # This project plus the shared CMake helpers it includes
+      src = lib.fileset.toSource {
+        root = ../..;
+        fileset = lib.fileset.unions [./. ../../cmake];
+      };
+      cmakeDir = "../central/minilibx";
 
       nativeBuildInputs = with pkgs; [
         cmake
