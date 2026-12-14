@@ -7,7 +7,7 @@ _: {
   }: {
     packages.get_next_line = pkgs.stdenv.mkDerivation {
       pname = "get_next_line";
-      version = builtins.readFile ./version.txt;
+      version = lib.trim (builtins.readFile ./version.txt);
 
       src = ./.;
 

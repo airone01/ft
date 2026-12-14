@@ -6,7 +6,7 @@ _: {
   }: {
     packages.ft_malloc = pkgs.stdenv.mkDerivation {
       pname = "ft_malloc";
-      version = builtins.readFile ./version.txt;
+      version = lib.trim (builtins.readFile ./version.txt);
 
       src = ./.;
 
