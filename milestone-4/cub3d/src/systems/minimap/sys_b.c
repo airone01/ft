@@ -1,6 +1,8 @@
+#include "libft.h"
 #include "sys_map.h"
 #include "sys_minimap.h"
 #include "sys_player.h"
+#include "sys_sector.h"
 #include <math.h>
 
 static vec2 map_to_screen(const t_minimap *mm, double x, double y) {
@@ -10,14 +12,26 @@ static vec2 map_to_screen(const t_minimap *mm, double x, double y) {
   };
 }
 
+/*
+** Floors are the F color, lighter when higher and darker when lower.
+*/
+static color floor_color(const t_sector *sector) {
+  color c = map_dat()->floor_color;
+  double factor = fmax(0.3, fmin(1.8, 1.0 + 0.4 * sector->floor));
+
+  c.rgba.red = (uint8_t)fmin(255.0, c.rgba.red * factor);
+  c.rgba.green = (uint8_t)fmin(255.0, c.rgba.green * factor);
+  c.rgba.blue = (uint8_t)fmin(255.0, c.rgba.blue * factor);
+  return c;
+}
+
 static void draw_grid(const t_minimap *mm) {
   const map_data *map = map_dat();
-  const color floor = map->floor_color;
 
   for (int my = 0; my < map->height; my++) {
     for (int mx = 0; mx < map->width && map->map[my][mx]; mx++) {
       char cell = map->map[my][mx];
-      if (cell != '1' && cell != '0')
+      if (cell != '1' && !ft_strchr(SECTOR_CHARS, cell))
         continue;
       vec2 pos = map_to_screen(mm, mx, my);
       // Clip the cell to the minimap area
@@ -34,7 +48,7 @@ static void draw_grid(const t_minimap *mm) {
         continue;
       minimap_fill_rect(pos, (vec2){end.x - pos.x, end.y - pos.y},
                         cell == '1' ? (color){.val = MINIMAP_WALL_COLOR}
-                                    : floor);
+                                    : floor_color(sector_at(mx, my)));
     }
   }
 }

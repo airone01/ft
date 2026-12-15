@@ -2,8 +2,9 @@
 #define SYS_MOUSE_H
 
 /*
-** Mouse system (bonus): mouse look, toggled with the left click. The scroll
-** wheel changes the sensitivity.
+** Mouse system (bonus): mouse look, toggled with the left click, in both
+** directions. The scroll wheel changes the sensitivity, and the Up and Down
+** arrows look up and down too.
 ** Depends on: SYS_PLAYER.
 */
 

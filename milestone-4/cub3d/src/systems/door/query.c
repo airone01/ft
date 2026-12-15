@@ -38,8 +38,8 @@ bool door_passable(int x, int y) {
 ** Intersect the ray with the door plane. `u` is the hit position along the
 ** plane (0 to 1); the door is solid for u >= opening.
 */
-static bool hit_one_door(const t_door *door, double ox, double oy, double dx,
-                         double dy, t_door_hit *hit) {
+bool door_hit_one(const t_door *door, double ox, double oy, double dx,
+                  double dy, t_door_hit *hit) {
   // Work in the door's axes: `n` across the plane, `a` along it
   double plane = door->vertical ? door->x + 0.5 : door->y + 0.5;
   double on = door->vertical ? ox : oy;
@@ -75,7 +75,7 @@ bool door_ray_hit(double ox, double oy, double dx, double dy, t_door_hit *hit) {
   dx /= len;
   dy /= len;
   for (int i = 0; i < dat->count; i++) {
-    if (hit_one_door(&dat->doors[i], ox, oy, dx, dy, &cur) &&
+    if (door_hit_one(&dat->doors[i], ox, oy, dx, dy, &cur) &&
         (!found || cur.dist < hit->dist)) {
       *hit = cur;
       found = true;

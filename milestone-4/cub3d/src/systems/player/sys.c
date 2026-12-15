@@ -3,6 +3,7 @@
 #include "libft.h"
 #include "sys_map.h"
 #include "sys_player.h"
+#include "sys_sector.h"
 #include <stdlib.h>
 
 static sys_ref g_ref;
@@ -51,6 +52,9 @@ static int sys_player_init(void) {
   if (!player)
     return 1;
   set_initial_camera_plane(player, find_and_place_player(player));
+  const t_sector *start = sector_at((int)player->pos_x, (int)player->pos_y);
+  if (start)
+    player->z = start->floor;
   return 0;
 }
 

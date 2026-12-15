@@ -33,6 +33,11 @@ static void sys_map_free(void) {
   }
   for (int i = 0; i < TEX_COUNT; i++)
     free(dat->tex_paths[i]);
+  for (int i = 0; i < 128; i++) {
+    free(dat->sectors[i].floor_surface.path);
+    free(dat->sectors[i].ceil_surface.path);
+  }
+  free(dat->sky_path);
   free(dat);
   sys->resources = NULL;
 }
