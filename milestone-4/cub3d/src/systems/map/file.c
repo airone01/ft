@@ -20,6 +20,8 @@ bool process_config_line(char *line) {
     res = parse_texture_path(line, textures[i].id, textures[i].tex);
   for (size_t i = 0; res == PARSE_NOT_MINE && i < 2; i++)
     res = parse_color_line(line, colors[i]);
+  if (res == PARSE_NOT_MINE)
+    res = parse_bonus_config_line(line);
   return res != PARSE_OK;
 }
 

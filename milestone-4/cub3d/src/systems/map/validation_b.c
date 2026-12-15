@@ -12,5 +12,13 @@ bool check_bonus_textures(void) {
     ft_printf(RED "Error\nMissing sprite texture (P)\n" RESET);
     return true;
   }
+  for (int i = 0; i < 128; i++) {
+    if (dat->sectors[i].ceil_surface.kind == SURFACE_SKY && !dat->sky_path) {
+      ft_printf(RED "Error\nSector %c has a SKY ceiling, but there is no SKY "
+                    "texture\n" RESET,
+                i);
+      return true;
+    }
+  }
   return false;
 }

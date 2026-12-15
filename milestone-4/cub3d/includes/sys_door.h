@@ -64,6 +64,12 @@ typedef struct {
 /// Rays go through the open part of doors. Returns false when no door is hit.
 bool door_ray_hit(double ox, double oy, double dx, double dy, t_door_hit *hit);
 
+/// Intersect the ray from (ox, oy) in direction (dx, dy) with one door. The
+/// distance is in units of (dx, dy). Returns false when the ray goes through
+/// the open part, misses the plane, or the plane is behind.
+bool door_hit_one(const t_door *door, double ox, double oy, double dx,
+                  double dy, t_door_hit *hit);
+
 void door_toggle(int x, int y);
 
 #endif /* SYS_DOOR_H */

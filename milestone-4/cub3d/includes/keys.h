@@ -14,7 +14,9 @@ typedef enum e_keyboard {
   K_A = 97,
   K_D = 100,
   K_LEFT_ARROW = 65361,
+  K_UP_ARROW = 65362,
   K_RIGHT_ARROW = 65363,
+  K_DOWN_ARROW = 65364,
   K_SPACE = 32,
 } t_keyboard;
 

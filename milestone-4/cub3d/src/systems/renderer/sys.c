@@ -1,6 +1,5 @@
 #include "libft.h"
 #include "pal.h"
-#include "sys_map.h"
 #include "sys_render.h"
 #include <stdlib.h>
 
@@ -18,7 +17,11 @@ static int sys_render_init(void) {
   if (!dat)
     return 1;
   dat->z_buffer = ft_calloc((size_t)gamed.win_width, sizeof(double));
-  if (!dat->z_buffer) {
+  dat->depth = malloc((size_t)gamed.win_width * (size_t)gamed.win_height *
+                      sizeof(float));
+  if (!dat->z_buffer || !dat->depth) {
+    free(dat->z_buffer);
+    free(dat->depth);
     free(dat);
     sys->resources = NULL;
     return 1;
@@ -33,30 +36,15 @@ static void sys_render_free(void) {
   if (!dat)
     return;
   free(dat->z_buffer);
+  free(dat->depth);
   free(dat);
   sys->resources = NULL;
-}
-
-static void sys_render_draw(void) {
-  const player_data *player = player_dat();
-  const map_data *map = map_dat();
-  double *z_buffer = render_dat()->z_buffer;
-  t_ray ray;
-
-  pal_clear();
-  for (int x = 0; x < gamed.win_width; x++) {
-    cast_grid_ray(player, &ray, x);
-    z_buffer[x] = ray.perp_wall_dist;
-    draw_ceiling(x, ray.draw_start, map->ceil_color);
-    draw_textured_line(&ray, x);
-    draw_floor(x, ray.draw_end, map->floor_color);
-  }
 }
 
 const game_system SYS_RENDER = {
     .name = SYS_RENDER_NAME,
     .init = sys_render_init,
     .free = sys_render_free,
-    .loop_middle = sys_render_draw,
+    .loop_middle = render_frame,
     .loop_end = pal_present,
 };

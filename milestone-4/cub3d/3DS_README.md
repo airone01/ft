@@ -88,6 +88,7 @@ nix run nixpkgs#azahar -- build_3ds/milestone-4/cub3d/cub3d.3dsx
 - **D-Pad Up/Down** or **A / B**: Move forward / backward
 - **D-Pad Left/Right** or **Y / X**: Strafe
 - **L / R**: Turn
+- **Circle Pad Up/Down**: Look up / down
 - **ZL**: Open / close doors
 - **START**: Exit (to The Homebrew Channel)
 

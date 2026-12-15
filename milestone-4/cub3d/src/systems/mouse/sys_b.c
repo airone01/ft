@@ -54,6 +54,9 @@ static void sys_mouse_on_move(int x, int y) {
       double delta_x = (double)(mouse->last_x - x) * mouse->sensitivity;
       if (fabs(delta_x) > 1e-8)
         player_rotate(player_dat(), delta_x);
+      // Vertical look moves the horizon, about a pixel per pixel by default
+      player_look(player_dat(), (double)(mouse->last_y - y) *
+                                    mouse->sensitivity / MOUSE_SENSITIVITY);
     }
     mouse->last_x = x;
     mouse->last_y = y;
@@ -79,10 +82,19 @@ static void sys_mouse_on_button(int button, int x, int y) {
     mouse->sensitivity -= MOUSE_SENSITIVITY_STEP;
 }
 
+/// The arrow keys look up and down, with or without the mouse
+static void sys_mouse_on_key(int key, bool down) {
+  if (key == K_UP_ARROW)
+    player_dat()->look_up = down;
+  else if (key == K_DOWN_ARROW)
+    player_dat()->look_down = down;
+}
+
 const game_system SYS_MOUSE = {
     .name = SYS_MOUSE_NAME,
     .init = sys_mouse_init,
     .free = sys_mouse_free,
     .on_mouse_move = sys_mouse_on_move,
     .on_mouse_button = sys_mouse_on_button,
+    .on_key = sys_mouse_on_key,
 };

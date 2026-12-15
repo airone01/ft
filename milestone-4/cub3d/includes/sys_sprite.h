@@ -4,8 +4,8 @@
 /*
 ** Sprite system (bonus): animated billboards placed with `P` in the map. They
 ** are drawn in `loop_middle`, on top of the walls, using the renderer's
-** z-buffer.
-** Depends on: SYS_MAP, SYS_PLAYER, SYS_RENDER.
+** depth buffer, and stand on the floor of their cell.
+** Depends on: SYS_MAP, SYS_PLAYER, SYS_RENDER. Uses SYS_SECTOR.
 */
 
 #include "cub3d.h"

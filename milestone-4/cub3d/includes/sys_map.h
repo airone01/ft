@@ -25,6 +25,39 @@ typedef enum e_tex_id {
   TEX_COUNT,
 } t_tex_id;
 
+/*
+** Sectors (bonus): `H <char> <floor> <ceiling> [<floor>] [<ceiling>]` lines
+** give the cells with that character their own floor and ceiling heights, and
+** optionally their own surfaces (a texture path, R,G,B, or SKY for ceilings).
+*/
+
+/// Characters that can name a sector: the default one and lowercase letters
+#define SECTOR_DEFAULT '0'
+#define SECTOR_CHARS "0abcdefghijklmnopqrstuvwxyz"
+
+typedef enum e_surface_kind {
+  /// Not given: the F or C color
+  SURFACE_DEFAULT,
+  SURFACE_COLOR,
+  SURFACE_TEXTURE,
+  SURFACE_SKY,
+} t_surface_kind;
+
+typedef struct s_surface_def {
+  t_surface_kind kind;
+  color color;
+  /// Texture path as written in the file
+  char *path;
+} t_surface_def;
+
+typedef struct s_sector_def {
+  bool defined;
+  double floor;
+  double ceil;
+  t_surface_def floor_surface;
+  t_surface_def ceil_surface;
+} t_sector_def;
+
 typedef struct {
   int height;
   int width;
@@ -37,6 +70,11 @@ typedef struct {
   color ceil_color;
   bool color_f_found;
   bool color_c_found;
+
+  /// Sectors by character (bonus), see SECTOR_CHARS
+  t_sector_def sectors[128];
+  /// Sky texture path (SKY line, bonus)
+  char *sky_path;
 } map_data;
 
 typedef struct s_map_buffer {
@@ -78,6 +116,9 @@ const char *map_chars(void);
 /// Whether `trimmed` starts with a known config identifier.
 bool config_line_condition(const char *trimmed);
 
+/// Parse the config lines that only the bonus knows (sectors, sky).
+t_parse_result parse_bonus_config_line(char *line);
+
 /*
 ** validation_m.c / validation_b.c
 */
@@ -117,6 +158,9 @@ t_parse_result parse_texture_path(char *line, const char *id, t_tex_id tex);
 */
 
 t_parse_result parse_color_line(char *line, const char *id);
+
+/// Parse "r,g,b" (each from 0 to 255). Returns true on error.
+bool parse_rgb(const char *str, color *out);
 
 /*
 ** buffer.c

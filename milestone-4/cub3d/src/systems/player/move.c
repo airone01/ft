@@ -1,18 +1,68 @@
 #include "sys_door.h"
 #include "sys_map.h"
 #include "sys_player.h"
+#include "sys_sector.h"
 #include <math.h>
 
-bool player_can_walk(double x, double y) {
+double player_eye(const player_data *player) { return player->z + PLAYER_EYE; }
+
+/// The floor the player stands on, even while still walking up to it
+static double standing_height(const player_data *player) {
+  const t_sector *here = sector_at((int)player->pos_x, (int)player->pos_y);
+
+  if (here && here->floor > player->z)
+    return here->floor;
+  return player->z;
+}
+
+bool player_can_walk(const player_data *player, double x, double y) {
   int map_x = (int)x;
   int map_y = (int)y;
-  char cell = map_at(map_x, map_y);
+  const t_sector *sector = sector_at(map_x, map_y);
+  double base = standing_height(player);
 
-  if (cell == '\0' || cell == '1')
+  if (!sector)
     return false;
-  if (cell == 'D')
-    return door_passable(map_x, map_y);
-  return true;
+  if (map_at(map_x, map_y) == 'D' && !door_passable(map_x, map_y))
+    return false;
+  if (sector->floor - base > PLAYER_MAX_STEP + 1e-9)
+    return false;
+  return sector->ceil - fmax(sector->floor, base) >= PLAYER_HEIGHT;
+}
+
+/*
+** Walk up steps smoothly, and fall down to lower floors.
+*/
+static void update_height(player_data *player, double dt) {
+  const t_sector *here = sector_at((int)player->pos_x, (int)player->pos_y);
+  double floor = here ? here->floor : player->z;
+
+  if (player->z < floor) {
+    player->z = fmin(floor, player->z + PLAYER_STEP_SPEED * dt);
+    player->vz = 0.0;
+  } else if (player->z > floor) {
+    player->vz -= PLAYER_GRAVITY * dt;
+    player->z += player->vz * dt;
+    if (player->z <= floor) {
+      player->z = floor;
+      player->vz = 0.0;
+    }
+  }
+}
+
+void player_look(player_data *player, double pixels) {
+  double max = gamed.win_height / 2.0;
+
+  player->pitch = fmax(-max, fmin(max, player->pitch + pixels));
+}
+
+static void update_pitch(player_data *player, double dt) {
+  double speed = PLAYER_PITCH_SPEED * gamed.win_height * dt;
+
+  if (player->look_up)
+    player_look(player, speed);
+  if (player->look_down)
+    player_look(player, -speed);
 }
 
 void player_rotate(player_data *player, double angle) {
@@ -32,9 +82,9 @@ void player_rotate(player_data *player, double angle) {
 ** walls.
 */
 static void try_move(player_data *player, double dx, double dy) {
-  if (player_can_walk(player->pos_x + dx, player->pos_y))
+  if (player_can_walk(player, player->pos_x + dx, player->pos_y))
     player->pos_x += dx;
-  if (player_can_walk(player->pos_x, player->pos_y + dy))
+  if (player_can_walk(player, player->pos_x, player->pos_y + dy))
     player->pos_y += dy;
 }
 
@@ -53,4 +103,7 @@ void player_move(player_data *player) {
     player_rotate(player, player->rot_speed);
   if (player->rotate_right)
     player_rotate(player, -player->rot_speed);
+  double dt = gamed.delta_time > 0.05 ? 0.05 : gamed.delta_time;
+  update_height(player, dt);
+  update_pitch(player, dt);
 }

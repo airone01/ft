@@ -18,7 +18,7 @@ static bool check_color_line(const char *str) {
 ** Parses "r,g,b". Missing components are left at -1 so that they are reported
 ** as out of range.
 */
-static bool parse_rgb(const char *str, color *out) {
+bool parse_rgb(const char *str, color *out) {
   int rgb[3] = {-1, -1, -1};
 
   for (int i = 0; i < 3; i++) {

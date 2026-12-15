@@ -36,10 +36,20 @@ static const struct {
   u32 button;
   int key;
 } g_key_map[] = {
-    {KEY_START, K_ESCAPE},  {KEY_DUP, K_W},    {KEY_DDOWN, K_S},
-    {KEY_DLEFT, K_A},       {KEY_DRIGHT, K_D}, {KEY_L, K_LEFT_ARROW},
-    {KEY_R, K_RIGHT_ARROW}, {KEY_A, K_W},      {KEY_B, K_S},
-    {KEY_Y, K_A},           {KEY_X, K_D},      {KEY_ZL, K_SPACE},
+    {KEY_START, K_ESCAPE},
+    {KEY_DUP, K_W},
+    {KEY_DDOWN, K_S},
+    {KEY_DLEFT, K_A},
+    {KEY_DRIGHT, K_D},
+    {KEY_L, K_LEFT_ARROW},
+    {KEY_R, K_RIGHT_ARROW},
+    {KEY_A, K_W},
+    {KEY_B, K_S},
+    {KEY_Y, K_A},
+    {KEY_X, K_D},
+    {KEY_ZL, K_SPACE},
+    {KEY_CPAD_UP, K_UP_ARROW},
+    {KEY_CPAD_DOWN, K_DOWN_ARROW},
 };
 
 static void debug_log(const char *msg) {

@@ -6,6 +6,7 @@
 #include "sys_mouse.h"
 #include "sys_player.h"
 #include "sys_render.h"
+#include "sys_sector.h"
 #include "sys_sprite.h"
 #include "sys_textures.h"
 #include <stddef.h>
@@ -17,8 +18,8 @@
 */
 int register_systems(void) {
   static const game_system *systems[] = {
-      &SYS_MAP,    &SYS_TEXTURES, &SYS_PLAYER, &SYS_DOOR, &SYS_RENDER,
-      &SYS_SPRITE, &SYS_MINIMAP,  &SYS_MOUSE,  &SYS_FPS,
+      &SYS_MAP,    &SYS_TEXTURES, &SYS_SECTOR,  &SYS_PLAYER, &SYS_DOOR,
+      &SYS_RENDER, &SYS_SPRITE,   &SYS_MINIMAP, &SYS_MOUSE,  &SYS_FPS,
   };
 
   for (size_t i = 0; i < sizeof(systems) / sizeof(*systems); i++)

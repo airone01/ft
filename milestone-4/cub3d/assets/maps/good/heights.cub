@@ -1,0 +1,37 @@
+NO ../../textures/tpk_tech_1c.xpm
+SO ../../textures/tpk_tech_1e.xpm
+WE ../../textures/tpk_tech_2f.xpm
+EA ../../textures/tpk_tech_1e.xpm
+D ../../textures/tpk_door_1a.xpm
+P ../../textures/tpk_sprite_barrel_warn.xpm
+F 90,90,90
+C 40,40,60
+SKY ../../textures/sky.xpm
+
+H 0 0 1 ../../textures/tpk_tech_4f.xpm ../../textures/tpk_tech_3b.xpm
+H a 0.2 1.2 ../../textures/tpk_tech_4f.xpm
+H b 0.4 1.4 ../../textures/tpk_tech_4f.xpm
+H c 0.6 1.6 ../../textures/tpk_tech_4f.xpm
+H d 0.8 1.8 ../../textures/tpk_tech_3b.xpm 60,60,80
+H e -0.25 1 ../../textures/tpk_tech_4f.xpm
+H f -0.5 1 120,40,40
+H l 0 0.75 70,70,70 ../../textures/tpk_tech_3b.xpm
+H s 0 3 ../../textures/prototype_green.xpm SKY
+H t 1 3 ../../textures/tpk_tech_4f.xpm SKY
+H h 0.25 3 ../../textures/tpk_tech_4f.xpm SKY
+
+111111111111111111111
+1000000abcddddd111111
+1E00000abcddPdd111111
+1000000abcddddd111111
+100000000000000111111
+1000eeee000000lll0001
+1000effe0000111110001
+1000effe0000111110001
+1000eeee0000111111111
+1111111D1111111111111
+1ssssssssssss11111111
+1sssstsssssss11111111
+1sssstssshhss11111111
+1ssssssssssss11111111
+111111111111111111111
