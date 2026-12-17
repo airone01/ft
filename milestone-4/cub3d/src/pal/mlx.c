@@ -117,6 +117,11 @@ void pal_present(void) {
   mlx_put_image_to_window(pal.dat, pal.win, pal.img.img, 0, 0);
 }
 
+uint32_t *pal_framebuffer(int *stride) {
+  *stride = pal.img.line_length / 4;
+  return (uint32_t *)pal.img.addr;
+}
+
 void pal_pixel_put(int x, int y, color c) {
   if (x < 0 || y < 0 || x >= pal.img.width || y >= pal.img.height)
     return;

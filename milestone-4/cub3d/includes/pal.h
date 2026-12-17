@@ -45,6 +45,11 @@ void pal_present(void);
 /// Write a pixel to the framebuffer. Out of bounds pixels are ignored.
 void pal_pixel_put(int x, int y, color c);
 
+/// The framebuffer's pixels, row by row, for loops that write many of them:
+/// pixel (x, y) is at `[y * stride + x]`. Nothing is bounds checked.
+/// @param stride Set to the number of pixels from one row to the next.
+uint32_t *pal_framebuffer(int *stride);
+
 /// Draw text directly on the window (on top of the last presented frame).
 void pal_string_put(int x, int y, color c, const char *str);
 

@@ -6,6 +6,7 @@
 ** left open or a full wall is hit.
 */
 
+#include "pal.h"
 #include "sys_door.h"
 #include "sys_render.h"
 #include "sys_textures.h"
@@ -140,6 +141,7 @@ static void init_column(t_column *col, int x, const player_data *player,
       .bottom = gamed.win_height,
       .depth = render->depth + x,
   };
+  col->pixels = pal_framebuffer(&col->stride) + x;
   col->rdx = col->ray_dir_x;
   col->rdy = -col->ray_dir_y;
   double turns = atan2(col->rdy, col->rdx) / (2 * M_PI) * RENDER_SKY_REPEAT;
