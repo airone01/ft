@@ -114,6 +114,9 @@ typedef struct s_column {
   double sky_u;
   /// Depth buffer, at column x of row 0
   float *depth;
+  /// Framebuffer, at column x of row 0, and its row stride in pixels
+  uint32_t *pixels;
+  int stride;
 } t_column;
 
 /// Screen row of height `z` at distance `dist`, unclipped.

@@ -7,7 +7,6 @@
 ** texture that a full wall would at that height.
 */
 
-#include "pal.h"
 #include "sys_render.h"
 #include <math.h>
 
@@ -41,7 +40,7 @@ void column_wall(t_column *col, double top_z, double bottom_z, double dist,
       tex_y = texture->height - 1;
     uint32_t c = *(const uint32_t *)(texture->addr +
                                      tex_y * texture->line_length + tex_x * 4);
-    pal_pixel_put(col->x, y, (color){.val = shaded ? shade(c) : c});
+    col->pixels[y * col->stride] = shaded ? shade(c) : c;
     col->depth[y * gamed.win_width] = (float)dist;
   }
 }

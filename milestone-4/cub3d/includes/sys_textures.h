@@ -25,7 +25,14 @@ textures_data *textures_dat(void);
  *
  * @return Pixel color, or magenta when out of bounds
  */
-color get_pixel_color(const t_texture *texture, int x, int y);
+static inline color get_pixel_color(const t_texture *texture, int x, int y) {
+  if (!texture || !texture->addr || x < 0 || x >= texture->width || y < 0 ||
+      y >= texture->height)
+    return (color){.val = 0xff00ff};
+  const char *pixel = texture->addr + (y * texture->line_length +
+                                       x * (texture->bits_per_pixel / 8));
+  return *(const color *)pixel;
+}
 
 /**
  * @brief Texture of the wall hit by `ray` (door, or one of the four walls

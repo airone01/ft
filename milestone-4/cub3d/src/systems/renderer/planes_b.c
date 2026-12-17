@@ -5,7 +5,6 @@
 ** along the ray, which gives its world position and texture coordinates.
 */
 
-#include "pal.h"
 #include "sys_render.h"
 #include <math.h>
 
@@ -34,7 +33,7 @@ static uint32_t sample(const t_texture *tex, double u, double v) {
 }
 
 static void put(t_column *col, int y, uint32_t c, float dist) {
-  pal_pixel_put(col->x, y, (color){.val = c});
+  col->pixels[y * col->stride] = c;
   col->depth[y * gamed.win_width] = dist;
 }
 

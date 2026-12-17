@@ -75,6 +75,8 @@ static void draw_sprite_column(const t_sprite_render *r,
     return;
   int tex_x = (stripe - r->draw_start_x) * texture->width / r->sprite_width;
   int y = r->draw_start_y < 0 ? 0 : r->draw_start_y;
+  int stride;
+  uint32_t *dst = pal_framebuffer(&stride) + stripe;
   int end_y =
       r->draw_end_y >= gamed.win_height ? gamed.win_height - 1 : r->draw_end_y;
   for (; y < end_y; y++) {
@@ -83,7 +85,7 @@ static void draw_sprite_column(const t_sprite_render *r,
     int tex_y = (y - r->draw_start_y) * texture->height / r->sprite_height;
     color c = get_pixel_color(texture, tex_x, tex_y);
     if (!is_transparent(c))
-      pal_pixel_put(stripe, y, c);
+      dst[y * stride] = c.val;
   }
 }
 
