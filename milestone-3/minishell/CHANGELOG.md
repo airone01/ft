@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/airone01/ft/compare/minishell-v3.1.1...minishell-v4.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cub3d:** engine core, PAL, map and textures system
+
+### Code Refactoring
+
+* **cub3d:** engine core, PAL, map and textures system ([f393177](https://github.com/airone01/ft/commit/f393177c10f3debc8cd05bc78847cf9bbc259877))
+
 ## [3.1.1](https://github.com/airone01/ft/compare/minishell-v3.1.0...minishell-v3.1.1) (2026-10-02)
 
 
