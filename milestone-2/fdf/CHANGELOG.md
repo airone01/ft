@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/airone01/ft/compare/fdf-v2.1.1...fdf-v2.2.0) (2026-12-18)
+
+
+### Features
+
+* sdl2 ports ([99be282](https://github.com/airone01/ft/commit/99be282235a4289bb33b73367b833738592f1fe2))
+
 ## [2.1.1](https://github.com/airone01/ft/compare/fdf-v2.1.0...fdf-v2.1.1) (2026-10-02)
 
 

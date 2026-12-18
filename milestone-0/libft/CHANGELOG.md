@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.2](https://github.com/airone01/ft/compare/libft-v2.3.1...libft-v2.3.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **cub3d:** 3ds shim ([32fae0e](https://github.com/airone01/ft/commit/32fae0e98ff797e9f457448a41a2b8a72812a55c))
+* **libft:** ft_memset debug output leftover ([d9cf90f](https://github.com/airone01/ft/commit/d9cf90fdd248a8687c8f080ed61fac879a851365))
+
 ## [2.3.1](https://github.com/airone01/ft/compare/libft-v2.3.0...libft-v2.3.1) (2026-11-23)
 
 
