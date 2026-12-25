@@ -141,8 +141,30 @@ void column_ceiling(t_column *col, const t_sector *sector, double dist,
                     double bottom_z);
 
 /// Draw a wall from height `top_z` down to `bottom_z` at `dist`, within the
-/// window. `tex_x` is the texture column; `shade` darkens door frames.
+/// window, one texture per height unit. `tex_x` is the texture column;
+/// `shade` darkens door frames.
 void column_wall(t_column *col, double top_z, double bottom_z, double dist,
                  const t_texture *texture, int tex_x, bool shade);
+
+/// How a wall shows its texture (see `column_wall_tex`)
+typedef struct s_wall_tex {
+  const t_texture *texture;
+  /// Texture column
+  int x;
+  /// Height of the texture's first row: rows go down from there
+  double top_z;
+  /// Texture rows per height unit
+  double scale;
+  /// Darken (door frames)
+  bool shade;
+  /// Shown once instead of repeated, and its transparent texels (0) show what
+  /// is behind (grates, fences)
+  bool masked;
+} t_wall_tex;
+
+/// Draw a wall from height `top_z` down to `bottom_z` at `dist`, within the
+/// window, with the texture mapping of `tex`.
+void column_wall_tex(t_column *col, double top_z, double bottom_z, double dist,
+                     const t_wall_tex *tex);
 
 #endif /* SYS_RENDER_H */

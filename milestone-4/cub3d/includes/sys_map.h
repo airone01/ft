@@ -77,8 +77,10 @@ typedef struct s_level_side {
   uint16_t upper;
   uint16_t lower;
   uint16_t middle;
-  /// Texture column at the start of the side, in texels
+  /// Texture column at the start of the side, and rows to move the texture
+  /// up by, in texels
   double x_offset;
+  double y_offset;
 } t_level_side;
 
 /*
@@ -95,6 +97,11 @@ typedef struct s_level_line {
   double length;
   /// Blocks the player even if two-sided
   bool blocking;
+  /// DOOM's pegging: upper textures hang from the ceiling instead of standing
+  /// on the lower ceiling, and lower and middle textures are anchored to the
+  /// floor side instead of the ceiling side
+  bool unpegged_upper;
+  bool unpegged_lower;
   t_level_side side[2];
 } t_level_line;
 

@@ -123,16 +123,17 @@ so 64x64 flats cover exactly one cell.
 - The sector of a point comes from the map's BSP (`src/wad/geometry.c`).
 - Sectors keep their heights and flats, and `F_SKY1` ceilings show the
   episode's sky (`SKY1` to `SKY4`). Walls, steps and ledges use their sides'
-  textures and horizontal offsets. Textures are built from the WAD's patches
-  (`TEXTURE1`/`TEXTURE2`, `PNAMES`, `PLAYPAL`).
+  textures, at one texel per DOOM unit, with their offsets and DOOM's pegging
+  (including unpegged lines). Middle textures of two-sided lines (grates,
+  fences) are masked: what is behind shows through them. Textures are built
+  from the WAD's patches (`TEXTURE1`/`TEXTURE2`, `PNAMES`, `PLAYPAL`).
 - The player starts exactly on the player 1 start, at its angle.
 - The level is also rasterized onto the grid (each cell takes the sector under
   its center) for what only knows the grid: the minimap and the validation.
 
-Not supported yet: vertical texture offsets and pegging (128-pixel-high
-textures are squashed into one unit), masked middle textures (grates), light
-levels, things (monsters, items), doors, lifts and other line specials. Hexen
-maps, UDMF maps and extended nodes are refused with an error.
+Not supported yet: light levels, things (monsters, items), doors, lifts and
+other line specials. Hexen maps, UDMF maps and extended nodes are refused with
+an error.
 
 ### Suffix
 

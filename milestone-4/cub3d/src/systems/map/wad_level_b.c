@@ -8,7 +8,7 @@
 ** its center, for what only knows the grid (minimap, validation).
 **
 ** Not used yet (still in `map_dat()->wad_map`): things, line specials, doors,
-** lifts, light levels and vertical texture offsets.
+** lifts and light levels.
 */
 
 #include "ft_printf.h"
@@ -285,7 +285,7 @@ static double grid_y(const t_raster *r, double y) {
 
 static t_level_side make_side(t_raster *r, uint16_t sidedef) {
   if (sidedef == WAD_NONE)
-    return (t_level_side){LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, 0};
+    return (t_level_side){LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, 0, 0};
   const t_wad_sidedef *sd = &r->m->sidedefs[sidedef];
   return (t_level_side){
       .sector = sd->sector,
@@ -293,6 +293,7 @@ static t_level_side make_side(t_raster *r, uint16_t sidedef) {
       .lower = wall_ref(r, sd->lower),
       .middle = wall_ref(r, sd->middle),
       .x_offset = sd->x_offset,
+      .y_offset = sd->y_offset,
   };
 }
 
@@ -352,6 +353,8 @@ static bool build_lines(t_raster *r) {
     l->y2 = grid_y(r, r->m->vertices[wl->v2].y);
     l->length = hypot(l->x2 - l->x1, l->y2 - l->y1);
     l->blocking = wl->flags & WAD_ML_BLOCKING;
+    l->unpegged_upper = wl->flags & WAD_ML_DONTPEGTOP;
+    l->unpegged_lower = wl->flags & WAD_ML_DONTPEGBOTTOM;
     l->side[0] = make_side(r, wl->side[0]);
     l->side[1] = make_side(r, wl->side[1]);
   }
