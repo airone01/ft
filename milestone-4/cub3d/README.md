@@ -108,24 +108,31 @@ The bonus build also plays the maps of DOOM engine WAD files (DOOM, DOOM II,
 ./cub3d_bonus freedoom2.wad MAP07  # a given map (ExMy or MAPxx)
 ```
 
-The level is **rasterized onto the grid** (`src/systems/map/wad_level_b.c`),
-so the renderer, the collisions and the sectors all work unchanged:
+The level keeps its **real walls** (`src/systems/map/wad_level_b.c`), in the
+grid's coordinates: one grid unit is 64 DOOM units, and so is one height unit,
+so 64x64 flats cover exactly one cell.
 
-- One cell is 64 DOOM units, and so is one height unit, so 64x64 flats cover
-  exactly one cell.
-- Each cell takes the sector under its center, found by walking the BSP down
-  to a subsector (`wad_raster_b.c`). Cells outside of every sector are walls.
+- The renderer goes from sector to sector through their linedefs, like through
+  portals (`src/systems/renderer/lines_b.c`), with the same floors, ceilings,
+  steps, ledges and clipping as the grid renderer: walls have any angle, and
+  passages any width.
+- The player collides with the linedefs, with DOOM's radius of 16 units
+  (`src/systems/player/collide.c`): one-sided and blocking lines stop them, and
+  so do openings too high to step up to or too low to fit under. They slide
+  along walls at any angle.
+- The sector of a point comes from the map's BSP (`src/wad/geometry.c`).
 - Sectors keep their heights and flats, and `F_SKY1` ceilings show the
-  episode's sky (`SKY1` to `SKY4`).
-- Walls and steps take their textures from the nearest linedef. Textures are
-  built from the WAD's patches (`TEXTURE1`/`TEXTURE2`, `PNAMES`, `PLAYPAL`).
-- The player starts on the player 1 start, facing the nearest of N, E, S and W.
+  episode's sky (`SKY1` to `SKY4`). Walls, steps and ledges use their sides'
+  textures and horizontal offsets. Textures are built from the WAD's patches
+  (`TEXTURE1`/`TEXTURE2`, `PNAMES`, `PLAYPAL`).
+- The player starts exactly on the player 1 start, at its angle.
+- The level is also rasterized onto the grid (each cell takes the sector under
+  its center) for what only knows the grid: the minimap and the validation.
 
-Not supported yet: diagonal walls (they become staircases), passages thinner
-than a cell, texture offsets and pegging, light levels, things (monsters,
-items), doors, lifts and other line specials. Hexen maps, UDMF maps and
-extended nodes are refused with an error. The whole vector map stays loaded
-(`map_dat()->wad_map`), ready for a native renderer.
+Not supported yet: vertical texture offsets and pegging (128-pixel-high
+textures are squashed into one unit), masked middle textures (grates), light
+levels, things (monsters, items), doors, lifts and other line specials. Hexen
+maps, UDMF maps and extended nodes are refused with an error.
 
 ### Suffix
 

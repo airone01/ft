@@ -74,6 +74,21 @@ sector_data *sector_dat(void);
 /// The sector of the cell at (x, y), or NULL for walls and the outside.
 const t_sector *sector_at(int x, int y);
 
+/// The sector at the point (x, y): with the real walls when the level has
+/// them, else the sector of the cell. NULL for walls and the outside.
+const t_sector *sector_at_pos(double x, double y);
+
+/// Index (in `sectors`) of the sector at the point (x, y) of a level with real
+/// walls, or -1.
+int sector_index_at_pos(double x, double y);
+
+/// The level, when the sector system is registered and the level has real
+/// walls (`lines`), else NULL.
+const t_level_grid *sector_lines_level(void);
+
+/// The texture of a `wall_refs` index, or NULL.
+const t_texture *sector_wall_ref(uint16_t ref);
+
 /// The wall texture of the cell at (x, y): `upper` for the ledge down from its
 /// ceiling, else for a full wall or the step up to its floor. NULL when the
 /// level has no per-cell wall textures (.cub maps use NO, SO, WE and EA).

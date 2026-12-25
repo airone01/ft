@@ -1,9 +1,8 @@
 /*
-** Geometry queries on a WAD map, in DOOM coordinates (y going north), for the
-** rasterizer.
+** Geometry queries on a WAD map, in DOOM coordinates (y going north).
 */
 
-#include "wad_level.h"
+#include "wad.h"
 #include <float.h>
 #include <math.h>
 
@@ -62,15 +61,20 @@ int wad_point_sector(const t_wad_map *m, double x, double y) {
   return m->sidedefs[side].sector;
 }
 
-static double segment_distance(double x, double y, const t_wad_vertex *a,
-                               const t_wad_vertex *b) {
-  double dx = b->x - a->x;
-  double dy = b->y - a->y;
+double wad_segment_distance(double x, double y, double ax, double ay, double bx,
+                            double by) {
+  double dx = bx - ax;
+  double dy = by - ay;
   double len = dx * dx + dy * dy;
-  double t = len > 0.0 ? ((x - a->x) * dx + (y - a->y) * dy) / len : 0.0;
+  double t = len > 0.0 ? ((x - ax) * dx + (y - ay) * dy) / len : 0.0;
 
   t = fmax(0.0, fmin(1.0, t));
-  return hypot(a->x + t * dx - x, a->y + t * dy - y);
+  return hypot(ax + t * dx - x, ay + t * dy - y);
+}
+
+static double segment_distance(double x, double y, const t_wad_vertex *a,
+                               const t_wad_vertex *b) {
+  return wad_segment_distance(x, y, a->x, a->y, b->x, b->y);
 }
 
 int wad_nearest_line(const t_wad_map *m, double x, double y, bool two_sided) {

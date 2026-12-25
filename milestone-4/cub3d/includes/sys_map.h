@@ -70,10 +70,42 @@ typedef struct s_sector_def {
 /// No sector, or no wall texture, in the per-cell arrays of `t_level_grid`
 #define LEVEL_NONE 0xFFFF
 
+/// One side of a level line: the sector it faces, and its textures
+/// (`wall_refs` indices, or LEVEL_NONE)
+typedef struct s_level_side {
+  uint16_t sector;
+  uint16_t upper;
+  uint16_t lower;
+  uint16_t middle;
+  /// Texture column at the start of the side, in texels
+  double x_offset;
+} t_level_side;
+
+/*
+** A wall of the level as it really is, in grid coordinates (x going east, y
+** going south, one unit per cell). Side 0 is on the right going from (x1, y1)
+** to (x2, y2) in DOOM's view, side 1 on the left; a missing side has the
+** sector LEVEL_NONE.
+*/
+typedef struct s_level_line {
+  double x1;
+  double y1;
+  double x2;
+  double y2;
+  double length;
+  /// Blocks the player even if two-sided
+  bool blocking;
+  t_level_side side[2];
+} t_level_line;
+
 /*
 ** A level whose sectors are already resolved per cell, for loaders that do
 ** not use the sector characters of the grid (WAD maps). Every array has
 ** `width * height` cells, row by row.
+**
+** Levels with `lines` are drawn and collided with their real walls (any
+** angle, any width); the grid then only approximates them (minimap,
+** validation).
 */
 typedef struct s_level_grid {
   int sector_count;
@@ -87,6 +119,20 @@ typedef struct s_level_grid {
   uint16_t *wall_upper;
   char **wall_refs;
   int wall_ref_count;
+
+  /// Real walls, or NULL to use the grid
+  t_level_line *lines;
+  int line_count;
+  /// Lines of each sector: `sector_lines[sector_line_start[s]]` up to
+  /// `sector_line_start[s + 1]`
+  int *sector_lines;
+  int *sector_line_start;
+  /// The WAD map, to find the sector of a point with its BSP
+  const t_wad_map *bsp;
+  /// DOOM coordinates of grid point (0, 0), and DOOM units per grid unit
+  double origin_x;
+  double origin_y;
+  double units;
 } t_level_grid;
 
 typedef struct {
@@ -113,6 +159,14 @@ typedef struct {
   t_wad_map *wad_map;
   /// Sectors and walls resolved per cell, or NULL to use the grid characters
   t_level_grid *level;
+
+  /// Exact player start, when the level gives one (else the player starts at
+  /// the center of its cell, facing its letter)
+  bool start_exact;
+  double start_x;
+  double start_y;
+  /// Radians, counterclockwise from east
+  double start_angle;
 } map_data;
 
 typedef struct s_map_buffer {

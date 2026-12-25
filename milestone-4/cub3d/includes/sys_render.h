@@ -128,6 +128,10 @@ int column_row(double y);
 /// Draw one screen column.
 void render_column(int x, const player_data *player, render_data *render);
 
+/// Draw one screen column of a level with real walls (lines_b.c). Returns
+/// false when the level has none, or the player is outside of every sector.
+bool column_lines(t_column *col);
+
 /// Draw the floor of `sector` up to `dist`, and close the window above it.
 void column_floor(t_column *col, const t_sector *sector, double dist);
 

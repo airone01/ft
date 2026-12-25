@@ -33,5 +33,8 @@ void level_grid_free(t_level_grid *level) {
   for (int i = 0; i < level->wall_ref_count; i++)
     free(level->wall_refs[i]);
   free(level->wall_refs);
+  free(level->lines);
+  free(level->sector_lines);
+  free(level->sector_line_start);
   free(level);
 }

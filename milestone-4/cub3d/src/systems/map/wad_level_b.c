@@ -1,13 +1,14 @@
 /*
-** WAD maps, rasterized onto the grid: each cell takes the sector under its
-** center, and cells outside of every sector become walls. Heights and the grid
-** share one scale (WAD_CELL_UNITS), so 64x64 flats cover exactly one cell.
+** WAD maps, on the grid's coordinates: one grid unit is WAD_CELL_UNITS DOOM
+** units, for heights too, so 64x64 flats cover exactly one cell.
 **
-** What is rasterized: sectors (heights, flats, the sky), wall textures (from
-** the nearest linedef of each wall or step), and the player start. Everything
-** else stays in `map_dat()->wad_map` for later: things, line specials, doors,
-** lifts, light levels, texture offsets and diagonal walls (which become
-** staircases).
+** The linedefs are kept as they are (`t_level_line`): the renderer and the
+** collisions use them, so walls have any angle and passages any width. The
+** level is also rasterized onto the grid, each cell taking the sector under
+** its center, for what only knows the grid (minimap, validation).
+**
+** Not used yet (still in `map_dat()->wad_map`): things, line specials, doors,
+** lifts, light levels and vertical texture offsets.
 */
 
 #include "ft_printf.h"
@@ -273,6 +274,92 @@ static void assign_walls(t_raster *r) {
   }
 }
 
+/// Grid coordinates of a DOOM point
+static double grid_x(const t_raster *r, double x) {
+  return (x - r->level->origin_x) / WAD_CELL_UNITS;
+}
+
+static double grid_y(const t_raster *r, double y) {
+  return (r->level->origin_y - y) / WAD_CELL_UNITS;
+}
+
+static t_level_side make_side(t_raster *r, uint16_t sidedef) {
+  if (sidedef == WAD_NONE)
+    return (t_level_side){LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, 0};
+  const t_wad_sidedef *sd = &r->m->sidedefs[sidedef];
+  return (t_level_side){
+      .sector = sd->sector,
+      .upper = wall_ref(r, sd->upper),
+      .lower = wall_ref(r, sd->lower),
+      .middle = wall_ref(r, sd->middle),
+      .x_offset = sd->x_offset,
+  };
+}
+
+/// List the lines of each sector, in `sector_lines` (see t_level_grid)
+static bool index_lines(t_raster *r) {
+  t_level_grid *level = r->level;
+  int *fill;
+
+  level->sector_line_start =
+      ft_calloc((size_t)level->sector_count + 1, sizeof(int));
+  level->sector_lines =
+      ft_calloc((size_t)level->line_count * 2 + 1, sizeof(int));
+  fill = ft_calloc((size_t)level->sector_count + 1, sizeof(int));
+  if (!level->sector_line_start || !level->sector_lines || !fill) {
+    free(fill);
+    return fail("out of memory");
+  }
+  for (int pass = 0; pass < 2; pass++) {
+    for (int i = 0; i < level->line_count; i++) {
+      const t_level_line *l = &level->lines[i];
+      for (int s = 0; s < 2; s++) {
+        uint16_t sector = l->side[s].sector;
+        if (sector == LEVEL_NONE || (s == 1 && sector == l->side[0].sector))
+          continue;
+        if (pass == 0)
+          level->sector_line_start[sector + 1]++;
+        else
+          level->sector_lines[level->sector_line_start[sector] +
+                              fill[sector]++] = i;
+      }
+    }
+    for (int s = 0; pass == 0 && s < level->sector_count; s++)
+      level->sector_line_start[s + 1] += level->sector_line_start[s];
+  }
+  free(fill);
+  return false;
+}
+
+static bool build_lines(t_raster *r) {
+  t_level_grid *level = r->level;
+
+  level->bsp = r->m;
+  level->units = WAD_CELL_UNITS;
+  level->origin_x = r->min_x - WAD_CELL_UNITS;
+  level->origin_y = r->max_y + WAD_CELL_UNITS;
+  level->lines =
+      ft_calloc((size_t)r->m->linedef_count + 1, sizeof(t_level_line));
+  if (!level->lines)
+    return fail("out of memory");
+  level->line_count = r->m->linedef_count;
+  for (int i = 0; i < level->line_count && !r->failed; i++) {
+    const t_wad_linedef *wl = &r->m->linedefs[i];
+    t_level_line *l = &level->lines[i];
+    l->x1 = grid_x(r, r->m->vertices[wl->v1].x);
+    l->y1 = grid_y(r, r->m->vertices[wl->v1].y);
+    l->x2 = grid_x(r, r->m->vertices[wl->v2].x);
+    l->y2 = grid_y(r, r->m->vertices[wl->v2].y);
+    l->length = hypot(l->x2 - l->x1, l->y2 - l->y1);
+    l->blocking = wl->flags & WAD_ML_BLOCKING;
+    l->side[0] = make_side(r, wl->side[0]);
+    l->side[1] = make_side(r, wl->side[1]);
+  }
+  if (r->failed)
+    return fail("out of memory");
+  return index_lines(r);
+}
+
 /// The open cell nearest to (cx, cy), when the player start is not in one
 static bool nearest_open(const t_raster *r, int *cx, int *cy) {
   long best = -1;
@@ -309,6 +396,10 @@ static bool place_player(t_raster *r) {
       if (!nearest_open(r, &cx, &cy))
         return fail("the map has no open cell");
     r->dat->map[cy][cx] = "ENWS"[((t->angle % 360) + 45) / 90 % 4];
+    r->dat->start_exact = true;
+    r->dat->start_x = (t->x - r->min_x) / WAD_CELL_UNITS + 1.0;
+    r->dat->start_y = (r->max_y - t->y) / WAD_CELL_UNITS + 1.0;
+    r->dat->start_angle = (t->angle % 360) * M_PI / 180.0;
     return false;
   }
   return fail("the map has no player 1 start");
@@ -348,7 +439,7 @@ static bool rasterize(t_raster *r) {
   assign_walls(r);
   if (r->failed)
     return fail("out of memory");
-  return false;
+  return build_lines(r);
 }
 
 static bool open_wad(map_data *dat, const char *path) {

@@ -167,6 +167,9 @@ void render_column(int x, const player_data *player, render_data *render) {
   t_hit_sides side;
 
   init_column(&col, x, player, render);
+  // Levels with real walls go through their lines instead (lines_b.c)
+  if (column_lines(&col))
+    return;
   dda_init(&dda, &col);
   const t_sector *cur = sector_at(dda.map_x, dda.map_y);
   for (int i = 0; cur && i < RENDER_MAX_CELLS && col.top < col.bottom; i++) {

@@ -212,6 +212,26 @@ bool wad_map_load(const t_wad *wad, const char *name, t_wad_map *out);
 void wad_map_free(t_wad_map *map);
 
 /*
+** geometry.c (DOOM coordinates, y going north)
+*/
+
+/// Index of the sector at (x, y), found with the BSP, or -1 outside of the
+/// map.
+int wad_point_sector(const t_wad_map *m, double x, double y);
+
+/// Index of the linedef nearest to (x, y), only two-sided ones if
+/// `two_sided`, or -1.
+int wad_nearest_line(const t_wad_map *m, double x, double y, bool two_sided);
+
+/// Side of `line` that (x, y) is on: 0 for the front (right), 1 for the back.
+int wad_line_side(const t_wad_map *m, const t_wad_linedef *line, double x,
+                  double y);
+
+/// Distance from (x, y) to the segment (ax, ay) - (bx, by).
+double wad_segment_distance(double x, double y, double ax, double ay, double bx,
+                            double by);
+
+/*
 ** gfx.c
 */
 
