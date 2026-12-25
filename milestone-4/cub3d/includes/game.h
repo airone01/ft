@@ -103,6 +103,10 @@ int game_run(void);
 /// Ask the main loop to stop after the current frame.
 void game_quit(void);
 
+/// Load the map `map_name` of the same file before the next frame: every
+/// system is freed and initialized again, in the same window.
+void game_change_map(const char *map_name);
+
 /*
 ** systems.c
 */

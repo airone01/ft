@@ -44,6 +44,7 @@ dependencies are expressed. Each system header documents what it depends on.
 | `renderer` | all       | Raycast the walls (bonus: sectors), present          |
 | `sector`   | bonus     | Floor and ceiling heights (queries in every build)   |
 | `door`     | bonus     | Animated doors (queries are built in every build)    |
+| `special`  | bonus     | WAD line specials: doors, lifts, switches, exits     |
 | `sprite`   | bonus     | Animated sprites                                     |
 | `minimap`  | bonus     | Minimap overlay                                      |
 | `mouse`    | bonus     | Mouse look, looking up and down                      |
@@ -130,10 +131,17 @@ so 64x64 flats cover exactly one cell.
 - The player starts exactly on the player 1 start, at its angle.
 - The level is also rasterized onto the grid (each cell takes the sector under
   its center) for what only knows the grid: the minimap and the validation.
+- Line specials work like in DOOM: walk over a line, or press Space facing it
+  (within 64 units). Doors (open, wait, close; open; close; blazing), lifts,
+  floors and ceilings moving to the heights around them, teleporters, switches
+  (`SW1`/`SW2` textures flip, and repeatable ones flip back) and exits. An
+  exit loads the next map (or the secret one) of the same file in the same
+  window, and quits after the last one. Lifts carry the player; a closing door
+  goes back up instead of crushing them. Locked doors open without keys.
 
-Not supported yet: light levels, things (monsters, items), doors, lifts and
-other line specials. Hexen maps, UDMF maps and extended nodes are refused with
-an error.
+Not supported yet: light levels, things (monsters, items, keys), stairs,
+crushers, light and scrolling specials, and lines triggered by shooting them.
+Hexen maps, UDMF maps and extended nodes are refused with an error.
 
 ### Suffix
 

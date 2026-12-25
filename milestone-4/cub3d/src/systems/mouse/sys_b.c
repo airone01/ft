@@ -25,6 +25,8 @@ static int sys_mouse_init(void) {
 static void sys_mouse_free(void) {
   game_system *sys = get_sys(SYS_MOUSE_NAME);
 
+  // A new map starts with the mouse free
+  pal_mouse_capture(false);
   free(sys->resources);
   sys->resources = NULL;
 }

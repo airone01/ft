@@ -283,15 +283,28 @@ static double grid_y(const t_raster *r, double y) {
   return (r->level->origin_y - y) / WAD_CELL_UNITS;
 }
 
+/// The texture `name`, and its other switch texture (SW1... <-> SW2...) so
+/// that switches can flip
+static uint16_t side_ref(t_raster *r, const char *name) {
+  char other[WAD_NAME_LEN + 1];
+
+  if (!ft_strncmp(name, "SW1", 3) || !ft_strncmp(name, "SW2", 3)) {
+    ft_memcpy(other, name, sizeof(other));
+    other[2] = name[2] == '1' ? '2' : '1';
+    wall_ref(r, other);
+  }
+  return wall_ref(r, name);
+}
+
 static t_level_side make_side(t_raster *r, uint16_t sidedef) {
   if (sidedef == WAD_NONE)
     return (t_level_side){LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, LEVEL_NONE, 0, 0};
   const t_wad_sidedef *sd = &r->m->sidedefs[sidedef];
   return (t_level_side){
       .sector = sd->sector,
-      .upper = wall_ref(r, sd->upper),
-      .lower = wall_ref(r, sd->lower),
-      .middle = wall_ref(r, sd->middle),
+      .upper = side_ref(r, sd->upper),
+      .lower = side_ref(r, sd->lower),
+      .middle = side_ref(r, sd->middle),
       .x_offset = sd->x_offset,
       .y_offset = sd->y_offset,
   };
