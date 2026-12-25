@@ -38,7 +38,7 @@ dependencies are expressed. Each system header documents what it depends on.
 
 | System     | Build     | Role                                                 |
 | ---------- | --------- | ---------------------------------------------------- |
-| `map`      | all       | Parse and validate the `.cub` file, own its settings |
+| `map`      | all       | Load and validate the level (`.cub`; bonus: `.wad`)  |
 | `textures` | all       | Load the wall and door textures                      |
 | `player`   | all       | Position, camera, keyboard movement, height          |
 | `renderer` | all       | Raycast the walls (bonus: sectors), present          |
@@ -48,6 +48,10 @@ dependencies are expressed. Each system header documents what it depends on.
 | `minimap`  | bonus     | Minimap overlay                                      |
 | `mouse`    | bonus     | Mouse look, looking up and down                      |
 | `fps`      | extra     | FPS counter                                          |
+
+Two modules sit outside the systems: `src/wad/` reads WAD files and knows
+nothing about the game, and `src/assets/` loads a texture from its reference,
+an XPM path or a texture inside the level's WAD.
 
 The mandatory and bonus executables differ only by the systems they register
 (`src/main_m.c` / `src/main_b.c`) and a few `_m`/`_b` variants. Optional systems
@@ -93,6 +97,35 @@ The renderer draws each screen column front to back through the grid (DDA),
 clipping it like DOOM: each floor, ceiling, step and ledge closes part of the
 column, until nothing is left. A per-pixel depth buffer hides sprites behind
 steps. Look up and down with the mouse or the Up and Down arrows.
+
+## WAD levels (bonus)
+
+The bonus build also plays the maps of DOOM engine WAD files (DOOM, DOOM II,
+[Freedoom](https://freedoom.github.io/), vanilla-format PWADs):
+
+```sh
+./cub3d_bonus freedoom1.wad        # first map of the WAD
+./cub3d_bonus freedoom2.wad MAP07  # a given map (ExMy or MAPxx)
+```
+
+The level is **rasterized onto the grid** (`src/systems/map/wad_level_b.c`),
+so the renderer, the collisions and the sectors all work unchanged:
+
+- One cell is 64 DOOM units, and so is one height unit, so 64x64 flats cover
+  exactly one cell.
+- Each cell takes the sector under its center, found by walking the BSP down
+  to a subsector (`wad_raster_b.c`). Cells outside of every sector are walls.
+- Sectors keep their heights and flats, and `F_SKY1` ceilings show the
+  episode's sky (`SKY1` to `SKY4`).
+- Walls and steps take their textures from the nearest linedef. Textures are
+  built from the WAD's patches (`TEXTURE1`/`TEXTURE2`, `PNAMES`, `PLAYPAL`).
+- The player starts on the player 1 start, facing the nearest of N, E, S and W.
+
+Not supported yet: diagonal walls (they become staircases), passages thinner
+than a cell, texture offsets and pegging, light levels, things (monsters,
+items), doors, lifts and other line specials. Hexen maps, UDMF maps and
+extended nodes are refused with an error. The whole vector map stays loaded
+(`map_dat()->wad_map`), ready for a native renderer.
 
 ### Suffix
 

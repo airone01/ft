@@ -57,7 +57,13 @@ void pal_string_put(int x, int y, color c, const char *str);
 /// @return true on success.
 bool pal_load_img(const char *path, t_texture *out);
 
-/// Destroy an image loaded with `pal_load_img`. Safe on empty textures.
+/// Create a black image of `width` x `height` pixels, to fill through `addr`
+/// (32 bits per pixel, rows `line_length` bytes apart).
+/// @return true on success.
+bool pal_new_img(int width, int height, t_texture *out);
+
+/// Destroy an image made by `pal_load_img` or `pal_new_img`. Safe on empty
+/// textures.
 void pal_destroy_img(t_texture *tex);
 
 void pal_mouse_move(int x, int y);

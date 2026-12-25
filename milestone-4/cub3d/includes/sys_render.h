@@ -86,7 +86,7 @@ int calculate_texture_x(double wall_x, const t_texture *texture,
 */
 
 /// Cells a ray goes through at most
-#define RENDER_MAX_CELLS 64
+#define RENDER_MAX_CELLS 256
 /// How many times the sky texture repeats around the player
 #define RENDER_SKY_REPEAT 4
 

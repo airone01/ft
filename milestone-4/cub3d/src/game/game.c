@@ -5,11 +5,13 @@
 
 game gamed;
 
-void game_setup(int argc, char **argv, const char *map_path) {
+void game_setup(int argc, char **argv, const char *map_path,
+                const char *map_name) {
   gamed = (game){
       .argc = argc,
       .argv = argv,
       .map_path = map_path,
+      .map_name = map_name,
       .win_height = WIN_H,
       .win_width = WIN_W,
       .delta_time = 0.0,

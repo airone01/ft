@@ -2,14 +2,21 @@
 #define SYS_MAP_H
 
 /*
-** Map system: parses and validates the `.cub` file. It owns the grid and all
-** of the configuration found in the file (texture paths and colors). Other
-** systems read that configuration from `map_dat()` during their `init`.
+** Map system: loads and validates the level. It owns the grid and all of the
+** configuration found in the file (texture paths and colors). Other systems
+** read that configuration from `map_dat()` during their `init`.
+**
+** Levels come from a `.cub` file, or (bonus) from a map of a DOOM `.wad`
+** file, rasterized onto the grid (see wad_level_b.c). Textures are referenced
+** by strings either way: a path relative to the map file, or a WAD reference
+** (see assets.h).
 */
 
 #include "cub3d.h"
 #include "game.h"
+#include "wad.h"
 #include <stdbool.h>
+#include <stdint.h>
 
 #define SYS_MAP_NAME "CUB_MAP"
 
@@ -56,7 +63,31 @@ typedef struct s_sector_def {
   double ceil;
   t_surface_def floor_surface;
   t_surface_def ceil_surface;
+  /// Light level from 0 to 1 (WAD sectors; 1 for .cub), not drawn yet
+  double light;
 } t_sector_def;
+
+/// No sector, or no wall texture, in the per-cell arrays of `t_level_grid`
+#define LEVEL_NONE 0xFFFF
+
+/*
+** A level whose sectors are already resolved per cell, for loaders that do
+** not use the sector characters of the grid (WAD maps). Every array has
+** `width * height` cells, row by row.
+*/
+typedef struct s_level_grid {
+  int sector_count;
+  t_sector_def *sectors;
+  /// Sector index of each cell, or LEVEL_NONE for walls and the outside
+  uint16_t *cells;
+  /// Texture references of the walls (`wall_refs` indices) of each cell, or
+  /// LEVEL_NONE: `lower` for full walls and steps up to the cell, `upper` for
+  /// ledges down from its ceiling
+  uint16_t *wall_lower;
+  uint16_t *wall_upper;
+  char **wall_refs;
+  int wall_ref_count;
+} t_level_grid;
 
 typedef struct {
   int height;
@@ -75,6 +106,13 @@ typedef struct {
   t_sector_def sectors[128];
   /// Sky texture path (SKY line, bonus)
   char *sky_path;
+
+  /// The WAD the level comes from, kept open for the textures, or NULL
+  t_wad *wad;
+  /// The WAD map in its original (vector) form, or NULL
+  t_wad_map *wad_map;
+  /// Sectors and walls resolved per cell, or NULL to use the grid characters
+  t_level_grid *level;
 } map_data;
 
 typedef struct s_map_buffer {
@@ -101,6 +139,38 @@ bool map_in_bounds(int x, int y);
 
 /// The character at (x, y), or '\0' when out of bounds.
 char map_at(int x, int y);
+
+/*
+** load_m.c / load_b.c
+*/
+
+/// Whether the build can load `path`, with `map_name` (a map in a WAD, or
+/// NULL). Prints an error when it can't.
+bool map_path_supported(const char *path, const char *map_name);
+
+/// Load and validate the level of `gamed`. Returns true on error.
+bool map_load_level(void);
+
+/*
+** load.c
+*/
+
+/// Whether `path` ends with `ext` (".cub", ".wad").
+bool map_has_extension(const char *path, const char *ext);
+
+/// Load and validate a `.cub` file. Returns true on error.
+bool map_load_cub(const char *path);
+
+/// Free a level grid. Safe on NULL.
+void level_grid_free(t_level_grid *level);
+
+/*
+** wad_level_b.c
+*/
+
+/// Load the map `map_name` (NULL for the first one) of the WAD at `path` into
+/// `map_dat()`. Returns true on error.
+bool map_load_wad(const char *path, const char *map_name);
 
 /*
 ** chars_m.c / chars_b.c

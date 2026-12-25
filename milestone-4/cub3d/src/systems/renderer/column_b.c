@@ -61,17 +61,19 @@ static double dda_step(t_dda *dda, t_hit_sides *side) {
 
 /*
 ** Texture and texture column of the wall crossed at `dist`, through the same
-** helpers as the mandatory renderer.
+** helpers as the mandatory renderer. `texture` is the cell's own wall texture
+** (WAD levels), or NULL for the NO, SO, WE and EA ones.
 */
 static const t_texture *wall_texture(const t_column *col, t_hit_sides side,
-                                     double dist, int *tex_x) {
+                                     double dist, const t_texture *texture,
+                                     int *tex_x) {
   t_ray ray = {
       .ray_dir_x = col->ray_dir_x, .ray_dir_y = col->ray_dir_y, .side = side};
-  const t_texture *texture;
 
   ray.vertical_y = col->pos_y + col->rdy * dist;
   ray.horizontal_x = col->pos_x + col->rdx * dist;
-  texture = get_wall_texture(&ray);
+  if (!texture)
+    texture = get_wall_texture(&ray);
   *tex_x = calculate_texture_x(calculate_wall_hit(&ray), texture, &ray);
   return texture;
 }
@@ -101,22 +103,33 @@ static bool door_in_cell(t_column *col, const t_dda *dda,
 }
 
 /*
-** Going from `cur` to `next` at `dist`: the step up to a higher floor, and the
-** ledge down from a lower ceiling. Then only what is between them stays open.
+** Going from `cur` to `next` (the cell the DDA is in) at `dist`: the step up to
+** a higher floor, and the ledge down from a lower ceiling. Then only what is
+** between them stays open.
 */
-static void draw_portal(t_column *col, const t_sector *cur,
-                        const t_sector *next, double dist, int *tex_x,
-                        const t_texture *texture) {
+static void draw_portal(t_column *col, const t_dda *dda, t_hit_sides side,
+                        double dist, const t_sector *cur,
+                        const t_sector *next) {
   bool sky = cur->ceil_surface.kind == SURFACE_SKY &&
              next->ceil_surface.kind == SURFACE_SKY;
+  const t_texture *texture;
+  int tex_x;
 
-  if (next->floor > cur->floor)
+  if (next->floor > cur->floor) {
+    texture = wall_texture(col, side, dist,
+                           sector_wall_texture(dda->map_x, dda->map_y, false),
+                           &tex_x);
     column_wall(col, fmin(next->floor, cur->ceil), cur->floor, dist, texture,
-                *tex_x, false);
+                tex_x, false);
+  }
   // Between two skies, the sky goes on instead of a ledge (DOOM's sky hack)
-  if (next->ceil < cur->ceil && !sky)
+  if (next->ceil < cur->ceil && !sky) {
+    texture =
+        wall_texture(col, side, dist,
+                     sector_wall_texture(dda->map_x, dda->map_y, true), &tex_x);
     column_wall(col, cur->ceil, fmax(next->ceil, cur->floor), dist, texture,
-                *tex_x, false);
+                tex_x, false);
+  }
   int bottom = column_row(column_y(col, fmax(cur->floor, next->floor), dist));
   int top = column_row(column_y(col, fmin(cur->ceil, next->ceil), dist));
   if (bottom < col->bottom)
@@ -163,19 +176,21 @@ void render_column(int x, const player_data *player, render_data *render) {
     if (in_door && door_in_cell(&col, &before, cur, dist))
       return;
     const t_sector *next = sector_at(dda.map_x, dda.map_y);
-    int tex_x;
-    const t_texture *texture = wall_texture(&col, side, dist, &tex_x);
     bool sky = next && cur->ceil_surface.kind == SURFACE_SKY &&
                next->ceil_surface.kind == SURFACE_SKY;
     column_floor(&col, cur, dist);
     column_ceiling(&col, cur, dist,
                    sky ? fmin(cur->ceil, next->ceil) : cur->ceil);
     if (!next) {
+      int tex_x;
+      const t_texture *texture = wall_texture(
+          &col, side, dist, sector_wall_texture(dda.map_x, dda.map_y, false),
+          &tex_x);
       // A side of a door cell is the door frame
       column_wall(&col, cur->ceil, cur->floor, dist, texture, tex_x, in_door);
       return;
     }
-    draw_portal(&col, cur, next, dist, &tex_x, texture);
+    draw_portal(&col, &dda, side, dist, cur, next);
     cur = next;
   }
 }

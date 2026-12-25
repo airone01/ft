@@ -149,6 +149,22 @@ bool pal_load_img(const char *path, t_texture *out) {
   return true;
 }
 
+bool pal_new_img(int width, int height, t_texture *out) {
+  *out = (t_texture){0};
+  out->img = mlx_new_image(pal.dat, width, height);
+  if (!out->img)
+    return false;
+  out->addr = mlx_get_data_addr(out->img, &out->bits_per_pixel,
+                                &out->line_length, &out->endian);
+  if (!out->addr) {
+    pal_destroy_img(out);
+    return false;
+  }
+  out->width = width;
+  out->height = height;
+  return true;
+}
+
 void pal_destroy_img(t_texture *tex) {
   if (tex->img && pal.dat)
     mlx_destroy_image(pal.dat, tex->img);

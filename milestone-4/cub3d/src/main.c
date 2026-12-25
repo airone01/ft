@@ -1,8 +1,7 @@
 #include "cub3d.h"
 #include "ft_printf.h"
 #include "game.h"
-#include "libft.h"
-#include <limits.h>
+#include "sys_map.h"
 #include <stdlib.h>
 
 #ifdef __3DS__
@@ -32,7 +31,7 @@ int main(int argc, char **argv) {
   if (R_FAILED(romfsInit()))
     printf("Error: Failed to init ROMFS\n");
   else {
-    game_setup(argc, argv, "romfs:/default.cub");
+    game_setup(argc, argv, "romfs:/default.cub", NULL);
     ret = register_systems() || game_run();
     romfsExit();
   }
@@ -45,24 +44,18 @@ int main(int argc, char **argv) {
 #else
 
 static bool check_args(int argc, char **argv) {
-  const char *ptr;
-
-  if (argc != 2) {
-    ft_printf_fd(2, RED "Error\nUsage: %s <map_file>\n" RESET, argv[0]);
+  if (argc != 2 && argc != 3) {
+    ft_printf_fd(2, RED "Error\nUsage: %s <map_file> [map_name]\n" RESET,
+                 argv[0]);
     return true;
   }
-  ptr = ft_strnstr(argv[1], ".cub", INT_MAX);
-  if (!ptr || ptr[4] != '\0') {
-    ft_printf(RED "Error\nInvalid extension\n" RESET);
-    return true;
-  }
-  return false;
+  return !map_path_supported(argv[1], argc == 3 ? argv[2] : NULL);
 }
 
 int main(int argc, char **argv) {
   if (check_args(argc, argv))
     return EXIT_FAILURE;
-  game_setup(argc, argv, argv[1]);
+  game_setup(argc, argv, argv[1], argc == 3 ? argv[2] : NULL);
   if (register_systems() || game_run())
     return EXIT_FAILURE;
   return EXIT_SUCCESS;

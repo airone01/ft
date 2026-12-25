@@ -70,6 +70,8 @@ typedef struct sgame {
   int argc;
   char **argv;
   const char *map_path;
+  /// Map to load in a WAD file, or NULL for the first one
+  const char *map_name;
 
   int win_height;
   int win_width;
@@ -90,7 +92,8 @@ extern game gamed;
 */
 
 /// Reset the global game state.
-void game_setup(int argc, char **argv, const char *map_path);
+void game_setup(int argc, char **argv, const char *map_path,
+                const char *map_name);
 
 /// Initialize the platform and the systems, run the main loop, then free
 /// everything. Returns the process exit status.

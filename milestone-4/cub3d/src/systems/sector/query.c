@@ -37,8 +37,21 @@ const t_sector *sector_at(int x, int y) {
   }
   if (x < 0 || y < 0 || x >= dat->width || y >= dat->height)
     return NULL;
-  unsigned char index = dat->cells[y * dat->width + x];
+  uint16_t index = dat->cells[y * dat->width + x];
   if (index == SECTOR_NONE)
     return NULL;
   return &dat->sectors[index];
+}
+
+const t_texture *sector_wall_texture(int x, int y, bool upper) {
+  const sector_data *dat = sector_dat();
+
+  if (!dat || !dat->walls || x < 0 || y < 0 || x >= dat->width ||
+      y >= dat->height)
+    return NULL;
+  uint16_t index =
+      (upper ? dat->wall_upper : dat->wall_lower)[y * dat->width + x];
+  if (index == LEVEL_NONE)
+    return NULL;
+  return dat->walls[index];
 }
