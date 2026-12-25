@@ -4,8 +4,12 @@
 ** The game draws into a 32 bits BGRA framebuffer, like the MLX one.
 ** `pal_present` copies it to the screen buffer, where `pal_string_put` then
 ** draws text on top, as the MLX draws text on top of the window. The screen
-** buffer is shown at the end of each loop iteration, synchronized with the
-** screen refresh.
+** buffer is copied to the window surface at the end of each loop iteration.
+**
+** The window surface is drawn in software, like the MLX image: no SDL_Renderer.
+** A GPU renderer would make SDL recreate the window to get an OpenGL one (a
+** black window flashing at startup), and load the GPU driver, whose many small
+** allocations make closing slow with ft_malloc.
 */
 
 #include "image.h"
@@ -17,8 +21,6 @@
 
 typedef struct {
   SDL_Window *window;
-  SDL_Renderer *renderer;
-  SDL_Texture *texture;
   /// What the game draws into
   t_texture img;
   /// What is shown: the last presented frame, and text
@@ -33,6 +35,8 @@ int pal_init(void) {
   pal = (pal_data){0};
   // Ctrl+C must stop the game, not become an SDL_QUIT event
   SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+  // The window surface must stay in software, see the top of this file
+  SDL_SetHint(SDL_HINT_FRAMEBUFFER_ACCELERATION, "0");
   if (SDL_Init(SDL_INIT_VIDEO) != 0) {
     SDL_Log("PAL: %s", SDL_GetError());
     return 1;
@@ -44,27 +48,21 @@ int pal_open_window(int width, int height, const char *title) {
   if (!image_new(width, height, &pal.img) ||
       !image_new(width, height, &pal.screen))
     return 1;
-  pal.window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED,
-                                SDL_WINDOWPOS_CENTERED, width, height, 0);
-  if (pal.window)
-    pal.renderer =
-        SDL_CreateRenderer(pal.window, -1, SDL_RENDERER_PRESENTVSYNC);
-  if (pal.renderer)
-    pal.texture = SDL_CreateTexture(pal.renderer, SDL_PIXELFORMAT_RGB888,
-                                    SDL_TEXTUREACCESS_STREAMING, width, height);
-  if (!pal.texture) {
+  // Shown once its surface exists: drivers without a software surface
+  // (Wayland) may recreate the window for a GPU one, which stays unseen
+  pal.window =
+      SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                       width, height, SDL_WINDOW_HIDDEN);
+  if (!pal.window || !SDL_GetWindowSurface(pal.window)) {
     SDL_Log("PAL: %s", SDL_GetError());
     return 1;
   }
+  SDL_ShowWindow(pal.window);
   pal.dirty = true;
   return 0;
 }
 
 void pal_free(void) {
-  if (pal.texture)
-    SDL_DestroyTexture(pal.texture);
-  if (pal.renderer)
-    SDL_DestroyRenderer(pal.renderer);
   if (pal.window)
     SDL_DestroyWindow(pal.window);
   image_free(&pal.img);
@@ -124,14 +122,22 @@ static void handle_event(const SDL_Event *ev, const pal_handlers *handlers) {
   }
 }
 
+/// Copy the screen buffer to the window surface, converting its pixels if the
+/// surface has another format
 static void show(void) {
+  SDL_Surface *surface;
+
   if (!pal.dirty)
     return;
+  surface = SDL_GetWindowSurface(pal.window);
+  if (!surface || SDL_LockSurface(surface) != 0)
+    return;
   pal.dirty = false;
-  SDL_UpdateTexture(pal.texture, NULL, pal.screen.addr, pal.screen.line_length);
-  SDL_RenderClear(pal.renderer);
-  SDL_RenderCopy(pal.renderer, pal.texture, NULL, NULL);
-  SDL_RenderPresent(pal.renderer);
+  SDL_ConvertPixels(pal.screen.width, pal.screen.height, SDL_PIXELFORMAT_RGB888,
+                    pal.screen.addr, pal.screen.line_length,
+                    surface->format->format, surface->pixels, surface->pitch);
+  SDL_UnlockSurface(surface);
+  SDL_UpdateWindowSurface(pal.window);
 }
 
 void pal_loop(const pal_handlers *handlers) {
