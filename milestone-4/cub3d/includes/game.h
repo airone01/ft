@@ -54,6 +54,7 @@ typedef struct {
 
   void (*on_key)(int key, bool down);
   void (*on_mouse_move)(int x, int y);
+  void (*on_mouse_look)(int dx, int dy);
   void (*on_mouse_button)(int button, int x, int y);
 } game_system;
 
@@ -121,6 +122,7 @@ void game_systems_free(void);
 void game_tick(void);
 void game_dispatch_key(int key, bool down);
 void game_dispatch_mouse_move(int x, int y);
+void game_dispatch_mouse_look(int dx, int dy);
 void game_dispatch_mouse_button(int button, int x, int y);
 
 /*

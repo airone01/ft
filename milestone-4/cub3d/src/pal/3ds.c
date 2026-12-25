@@ -163,11 +163,4 @@ bool pal_new_img(int width, int height, t_texture *out) {
 
 void pal_destroy_img(t_texture *tex) { image_free(tex); }
 
-void pal_mouse_move(int x, int y) {
-  (void)x;
-  (void)y;
-}
-
-void pal_mouse_hide(void) {}
-
-void pal_mouse_show(void) {}
+void pal_mouse_capture(bool capture) { (void)capture; }

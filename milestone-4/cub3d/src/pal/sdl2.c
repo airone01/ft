@@ -27,6 +27,8 @@ typedef struct {
   t_texture screen;
   bool dirty;
   bool end_loop;
+  /// The mouse is in relative mode (see `pal_mouse_capture`)
+  bool captured;
 } pal_data;
 
 static pal_data pal = {0};
@@ -95,7 +97,10 @@ static void handle_event(const SDL_Event *ev, const pal_handlers *handlers) {
     handlers->key(key_code(ev->key.keysym.sym), false);
     break;
   case SDL_MOUSEMOTION:
-    handlers->mouse_move(ev->motion.x, ev->motion.y);
+    if (pal.captured)
+      handlers->mouse_look(ev->motion.xrel, ev->motion.yrel);
+    else
+      handlers->mouse_move(ev->motion.x, ev->motion.y);
     break;
   case SDL_MOUSEBUTTONDOWN:
     handlers->mouse_button(ev->button.button, ev->button.x, ev->button.y);
@@ -213,8 +218,14 @@ bool pal_new_img(int width, int height, t_texture *out) {
 
 void pal_destroy_img(t_texture *tex) { image_free(tex); }
 
-void pal_mouse_move(int x, int y) { SDL_WarpMouseInWindow(pal.window, x, y); }
-
-void pal_mouse_hide(void) { SDL_ShowCursor(SDL_DISABLE); }
-
-void pal_mouse_show(void) { SDL_ShowCursor(SDL_ENABLE); }
+/*
+** SDL's relative mode hides and locks the cursor, and reports raw movements:
+** no warping, so nothing to get out of sync.
+*/
+void pal_mouse_capture(bool capture) {
+  if (SDL_SetRelativeMouseMode(capture ? SDL_TRUE : SDL_FALSE) != 0) {
+    SDL_Log("PAL: %s", SDL_GetError());
+    return;
+  }
+  pal.captured = capture;
+}

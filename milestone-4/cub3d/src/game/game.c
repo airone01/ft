@@ -45,6 +45,7 @@ int game_run(void) {
       .tick = on_tick,
       .key = on_key,
       .mouse_move = game_dispatch_mouse_move,
+      .mouse_look = game_dispatch_mouse_look,
       .mouse_button = game_dispatch_mouse_button,
       .close = game_quit,
   };

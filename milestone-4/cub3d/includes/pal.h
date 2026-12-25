@@ -15,6 +15,8 @@ typedef struct {
   void (*tick)(void);
   void (*key)(int key, bool down);
   void (*mouse_move)(int x, int y);
+  /// Movement of the captured mouse, in pixels (see `pal_mouse_capture`)
+  void (*mouse_look)(int dx, int dy);
   void (*mouse_button)(int button, int x, int y);
   void (*close)(void);
 } pal_handlers;
@@ -66,8 +68,9 @@ bool pal_new_img(int width, int height, t_texture *out);
 /// textures.
 void pal_destroy_img(t_texture *tex);
 
-void pal_mouse_move(int x, int y);
-void pal_mouse_hide(void);
-void pal_mouse_show(void);
+/// Capture the mouse for mouse look, or release it. While captured, the cursor
+/// is hidden and held in the window, and its movements go to `mouse_look`
+/// instead of `mouse_move`.
+void pal_mouse_capture(bool capture);
 
 #endif /* PAL_H */

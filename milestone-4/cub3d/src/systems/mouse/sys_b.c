@@ -3,7 +3,6 @@
 #include "pal.h"
 #include "sys_mouse.h"
 #include "sys_player.h"
-#include <math.h>
 #include <stdlib.h>
 
 static sys_ref g_ref;
@@ -19,9 +18,6 @@ static int sys_mouse_init(void) {
   sys->resources = mouse;
   if (!mouse)
     return 1;
-  mouse->last_x = gamed.win_width / 2;
-  mouse->last_y = gamed.win_height / 2;
-  mouse->first_move = true;
   mouse->sensitivity = MOUSE_SENSITIVITY;
   return 0;
 }
@@ -33,37 +29,16 @@ static void sys_mouse_free(void) {
   sys->resources = NULL;
 }
 
-static void mouse_recenter(mouse_data *mouse) {
-  if (!mouse->is_active) {
-    pal_mouse_show();
-    return;
-  }
-  pal_mouse_hide();
-  mouse->last_x = gamed.win_width / 2;
-  mouse->last_y = gamed.win_height / 2;
-  pal_mouse_move(mouse->last_x, mouse->last_y);
-}
-
-static void sys_mouse_on_move(int x, int y) {
+static void sys_mouse_on_look(int dx, int dy) {
   mouse_data *mouse = mouse_dat();
 
-  if (mouse->is_active) {
-    if (mouse->first_move)
-      mouse->first_move = false;
-    else {
-      double delta_x = (double)(mouse->last_x - x) * mouse->sensitivity;
-      if (fabs(delta_x) > 1e-8)
-        player_rotate(player_dat(), delta_x);
-      // Vertical look moves the horizon, about a pixel per pixel by default
-      player_look(player_dat(), (double)(mouse->last_y - y) *
-                                    mouse->sensitivity / MOUSE_SENSITIVITY);
-    }
-    mouse->last_x = x;
-    mouse->last_y = y;
-  }
-  if (abs(x - gamed.win_width / 2) > MOUSE_RECENTER_DIST ||
-      abs(y - gamed.win_height / 2) > MOUSE_RECENTER_DIST)
-    mouse_recenter(mouse);
+  if (!mouse->is_active)
+    return;
+  if (dx)
+    player_rotate(player_dat(), -dx * mouse->sensitivity);
+  // Vertical look moves the horizon, about a pixel per pixel by default
+  if (dy)
+    player_look(player_dat(), -dy * mouse->sensitivity / MOUSE_SENSITIVITY);
 }
 
 static void sys_mouse_on_button(int button, int x, int y) {
@@ -73,9 +48,7 @@ static void sys_mouse_on_button(int button, int x, int y) {
   (void)y;
   if (button == MOUSE_LEFT_CLICK) {
     mouse->is_active = !mouse->is_active;
-    if (mouse->is_active)
-      mouse->first_move = true;
-    mouse_recenter(mouse);
+    pal_mouse_capture(mouse->is_active);
   } else if (button == MOUSE_SCROLL_UP && mouse->sensitivity < MOUSE_MAX)
     mouse->sensitivity += MOUSE_SENSITIVITY_STEP;
   else if (button == MOUSE_SCROLL_DOWN && mouse->sensitivity > MOUSE_MIN)
@@ -94,7 +67,7 @@ const game_system SYS_MOUSE = {
     .name = SYS_MOUSE_NAME,
     .init = sys_mouse_init,
     .free = sys_mouse_free,
-    .on_mouse_move = sys_mouse_on_move,
+    .on_mouse_look = sys_mouse_on_look,
     .on_mouse_button = sys_mouse_on_button,
     .on_key = sys_mouse_on_key,
 };
