@@ -4,6 +4,7 @@
 #include "sys_map.h"
 #include "sys_player.h"
 #include "sys_sector.h"
+#include <math.h>
 #include <stdlib.h>
 
 static sys_ref g_ref;
@@ -44,6 +45,18 @@ static void set_initial_camera_plane(player_data *player, char dir) {
   player->plane_y = player->dir_x * 0.66;
 }
 
+/// The exact start of the level: position, and any angle
+static void set_exact_start(player_data *player) {
+  const map_data *map = map_dat();
+
+  player->pos_x = map->start_x;
+  player->pos_y = map->start_y;
+  player->dir_x = cos(map->start_angle);
+  player->dir_y = sin(map->start_angle);
+  player->plane_x = -player->dir_y * 0.66;
+  player->plane_y = player->dir_x * 0.66;
+}
+
 static int sys_player_init(void) {
   game_system *sys = get_sys(SYS_PLAYER_NAME);
   player_data *player = ft_calloc(1, sizeof(player_data));
@@ -52,7 +65,11 @@ static int sys_player_init(void) {
   if (!player)
     return 1;
   set_initial_camera_plane(player, find_and_place_player(player));
-  const t_sector *start = sector_at((int)player->pos_x, (int)player->pos_y);
+  // Outside of every sector, the start of the grid is safer
+  if (map_dat()->start_exact &&
+      sector_at_pos(map_dat()->start_x, map_dat()->start_y))
+    set_exact_start(player);
+  const t_sector *start = sector_at_pos(player->pos_x, player->pos_y);
   if (start)
     player->z = start->floor;
   return 0;

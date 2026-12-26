@@ -38,6 +38,15 @@ static void sys_map_free(void) {
     free(dat->sectors[i].ceil_surface.path);
   }
   free(dat->sky_path);
+  level_grid_free(dat->level);
+  if (dat->wad_map) {
+    wad_map_free(dat->wad_map);
+    free(dat->wad_map);
+  }
+  if (dat->wad) {
+    wad_close(dat->wad);
+    free(dat->wad);
+  }
   free(dat);
   sys->resources = NULL;
 }
@@ -48,8 +57,7 @@ static int sys_map_init(void) {
   sys->resources = ft_calloc(1, sizeof(map_data));
   if (!sys->resources)
     return 1;
-  if (read_file(gamed.map_path) || validate_config_completeness() ||
-      check_map_validity() || check_color_completeness()) {
+  if (map_load_level()) {
     sys_map_free();
     return 1;
   }

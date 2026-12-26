@@ -71,6 +71,12 @@ void game_dispatch_mouse_move(int x, int y) {
       gamed.systems[i].on_mouse_move(x, y);
 }
 
+void game_dispatch_mouse_look(int dx, int dy) {
+  for (unsigned int i = 0; i < gamed.systems_count; i++)
+    if (gamed.systems[i].on_mouse_look)
+      gamed.systems[i].on_mouse_look(dx, dy);
+}
+
 void game_dispatch_mouse_button(int button, int x, int y) {
   for (unsigned int i = 0; i < gamed.systems_count; i++)
     if (gamed.systems[i].on_mouse_button)

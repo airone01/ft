@@ -54,6 +54,7 @@ typedef struct {
 
   void (*on_key)(int key, bool down);
   void (*on_mouse_move)(int x, int y);
+  void (*on_mouse_look)(int dx, int dy);
   void (*on_mouse_button)(int button, int x, int y);
 } game_system;
 
@@ -70,6 +71,8 @@ typedef struct sgame {
   int argc;
   char **argv;
   const char *map_path;
+  /// Map to load in a WAD file, or NULL for the first one
+  const char *map_name;
 
   int win_height;
   int win_width;
@@ -90,7 +93,8 @@ extern game gamed;
 */
 
 /// Reset the global game state.
-void game_setup(int argc, char **argv, const char *map_path);
+void game_setup(int argc, char **argv, const char *map_path,
+                const char *map_name);
 
 /// Initialize the platform and the systems, run the main loop, then free
 /// everything. Returns the process exit status.
@@ -98,6 +102,10 @@ int game_run(void);
 
 /// Ask the main loop to stop after the current frame.
 void game_quit(void);
+
+/// Load the map `map_name` of the same file before the next frame: every
+/// system is freed and initialized again, in the same window.
+void game_change_map(const char *map_name);
 
 /*
 ** systems.c
@@ -118,6 +126,7 @@ void game_systems_free(void);
 void game_tick(void);
 void game_dispatch_key(int key, bool down);
 void game_dispatch_mouse_move(int x, int y);
+void game_dispatch_mouse_look(int dx, int dy);
 void game_dispatch_mouse_button(int button, int x, int y);
 
 /*

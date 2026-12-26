@@ -49,7 +49,7 @@ static void calculate_sprite_transform(const t_sprite *sprite,
 static void calculate_sprite_dimensions(const t_sprite *sprite,
                                         t_sprite_render *r) {
   const render_data *render = render_dat();
-  const t_sector *sector = sector_at((int)sprite->x, (int)sprite->y);
+  const t_sector *sector = sector_at_pos(sprite->x, sprite->y);
   double floor = sector ? sector->floor : 0.0;
   double scale = gamed.win_height / r->transform_y;
 

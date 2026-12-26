@@ -5,11 +5,13 @@
 
 game gamed;
 
-void game_setup(int argc, char **argv, const char *map_path) {
+void game_setup(int argc, char **argv, const char *map_path,
+                const char *map_name) {
   gamed = (game){
       .argc = argc,
       .argv = argv,
       .map_path = map_path,
+      .map_name = map_name,
       .win_height = WIN_H,
       .win_width = WIN_W,
       .delta_time = 0.0,
@@ -20,9 +22,37 @@ void game_setup(int argc, char **argv, const char *map_path) {
 
 void game_quit(void) { pal_loop_end(); }
 
+static char g_next_map[16];
+static bool g_change_map;
+
+void game_change_map(const char *map_name) {
+  size_t i = 0;
+
+  for (; map_name[i] && i < sizeof(g_next_map) - 1; i++)
+    g_next_map[i] = map_name[i];
+  g_next_map[i] = '\0';
+  g_change_map = true;
+}
+
+/// Free the systems and initialize them again on the next map
+static void change_map(void) {
+  g_change_map = false;
+  game_systems_free();
+  gamed.map_name = g_next_map;
+  if (game_systems_init()) {
+    game_quit();
+    return;
+  }
+  gettimeofday(&gamed.last_tick, NULL);
+}
+
 static void on_tick(void) {
   struct timeval now;
 
+  if (g_change_map) {
+    change_map();
+    return;
+  }
   gettimeofday(&now, NULL);
   gamed.delta_time = (double)(now.tv_sec - gamed.last_tick.tv_sec) +
                      (double)(now.tv_usec - gamed.last_tick.tv_usec) / 1e6;
@@ -43,6 +73,7 @@ int game_run(void) {
       .tick = on_tick,
       .key = on_key,
       .mouse_move = game_dispatch_mouse_move,
+      .mouse_look = game_dispatch_mouse_look,
       .mouse_button = game_dispatch_mouse_button,
       .close = game_quit,
   };

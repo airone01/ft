@@ -21,6 +21,8 @@
 #define PLAYER_STEP_SPEED 3.0
 /// Falling acceleration, in units per second squared
 #define PLAYER_GRAVITY 9.0
+/// Radius of the player against the real walls of a level (16 DOOM units)
+#define PLAYER_RADIUS 0.25
 /// Looking up or down, in screen heights per second
 #define PLAYER_PITCH_SPEED 1.0
 
@@ -68,6 +70,12 @@ void player_rotate(player_data *player, double angle);
 /// Whether the player can go to (x, y): an open cell whose floor is not too
 /// high to step on, and whose ceiling leaves enough room.
 bool player_can_walk(const player_data *player, double x, double y);
+
+/// For levels with real walls (collide.c): whether the player, feet at
+/// `base`, can go to (x, y) without going through or into a wall. Sets
+/// `blocker` (if not NULL) to the line in the way, or -1.
+bool player_lines_walkable(const player_data *player, double base, double x,
+                           double y, int *blocker);
 
 /// Look up (positive) or down by `pixels`, within half a screen.
 void player_look(player_data *player, double pixels);

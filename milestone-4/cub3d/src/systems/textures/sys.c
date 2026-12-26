@@ -1,9 +1,8 @@
-#include "ft_printf.h"
+#include "assets.h"
 #include "libft.h"
 #include "pal.h"
 #include "sys_map.h"
 #include "sys_textures.h"
-#include "utils.h"
 #include <stdlib.h>
 
 static sys_ref g_ref;
@@ -13,18 +12,7 @@ textures_data *textures_dat(void) {
 }
 
 static bool load_texture(t_tex_id id, t_texture *out) {
-  char *path = resolve_path(gamed.map_path, map_dat()->tex_paths[id]);
-  bool ok;
-
-  if (!path) {
-    ft_printf(RED "Error\nFailed to resolve texture paths\n" RESET);
-    return false;
-  }
-  ok = pal_load_img(path, out);
-  if (!ok)
-    ft_printf(RED "Error\nFailed to load texture %s\n" RESET, path);
-  free(path);
-  return ok;
+  return asset_load(map_dat()->tex_paths[id], out);
 }
 
 static void sys_textures_free(void) {
