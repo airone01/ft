@@ -35,7 +35,7 @@ typedef struct s_sector {
   double ceil;
   t_surface floor_surface;
   t_surface ceil_surface;
-  /// Light level from 0 to 1, not drawn yet
+  /// Light level from 0 to 1 (drawn on WAD levels only)
   double light;
 } t_sector;
 

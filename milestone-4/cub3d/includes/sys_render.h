@@ -112,6 +112,9 @@ typedef struct s_column {
   int bottom;
   /// Sky texture column, from 0 to 1
   double sky_u;
+  /// DOOM units per height unit when sectors are lit (WAD levels), or 0: the
+  /// light fades with the distance in DOOM units
+  double light_units;
   /// Depth buffer, at column x of row 0
   float *depth;
   /// Framebuffer, at column x of row 0, and its row stride in pixels
@@ -157,6 +160,8 @@ typedef struct s_wall_tex {
   double scale;
   /// Darken (door frames)
   bool shade;
+  /// Light level from 0 to 1, when the column is lit (`light_units`)
+  double light;
   /// Shown once instead of repeated, and its transparent texels (0) show what
   /// is behind (grates, fences)
   bool masked;
@@ -166,5 +171,48 @@ typedef struct s_wall_tex {
 /// window, with the texture mapping of `tex`.
 void column_wall_tex(t_column *col, double top_z, double bottom_z, double dist,
                      const t_wall_tex *tex);
+
+/*
+** Light of WAD levels, like DOOM's (r_main.c): each sector has a light level,
+** and things get darker with the distance, more so in dark sectors. DOOM
+** picks one of 32 colormaps:
+**
+**   map = (15 - light / 16) * 4 - 1280 / distance
+**
+** with the light from 0 to 255 and the distance in DOOM units, map 0 being
+** full light and map 31 almost black. The same is done here, as a factor on
+** the color instead of a colormap.
+*/
+
+/// DOOM's colormaps: 32 levels of light, from full to almost black
+#define LIGHT_MAPS 32
+/// How fast the light fades with the distance (DOOM's light scale), in
+/// colormaps times DOOM units
+#define LIGHT_FADE 1280.0
+
+/// How bright something of light `light` (0 to 1) at distance `dist` is
+/// drawn, from 0 to 256 (full): 256 when the column is not lit. Inline: it
+/// runs for every pixel of the floors and ceilings.
+static inline int column_light(const t_column *col, double light, double dist) {
+  if (col->light_units <= 0.0)
+    return 256;
+  double map = (15.0 - light * (255.0 / 16.0)) * 4.0;
+  if (dist > 0.0)
+    map -= LIGHT_FADE / (dist * col->light_units);
+  if (map <= 0.0)
+    return 256;
+  if (map > LIGHT_MAPS - 1)
+    map = LIGHT_MAPS - 1;
+  return (int)((LIGHT_MAPS - map) * (256.0 / LIGHT_MAPS));
+}
+
+/// The color `c` at brightness `bright` (from `column_light`).
+static inline uint32_t light_apply(uint32_t c, int bright) {
+  if (bright >= 256)
+    return c;
+  uint32_t rb = ((c & 0xFF00FFu) * (uint32_t)bright >> 8) & 0xFF00FFu;
+  uint32_t g = ((c & 0x00FF00u) * (uint32_t)bright >> 8) & 0x00FF00u;
+  return (c & 0xFF000000u) | rb | g;
+}
 
 #endif /* SYS_RENDER_H */

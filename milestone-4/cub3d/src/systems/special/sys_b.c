@@ -156,6 +156,7 @@ static void sys_special_free(void) {
   free(dat->specials);
   free(dat->movers);
   free(dat->switch_pair);
+  free(dat->lights);
   free(dat);
   sys->resources = NULL;
 }
@@ -178,12 +179,16 @@ static int sys_special_init(void) {
   dat->sector_count = sector_dat()->sector_count;
   dat->specials = ft_calloc((size_t)dat->line_count + 1, sizeof(uint16_t));
   dat->movers = ft_calloc((size_t)dat->sector_count + 1, sizeof(t_mover));
-  if (!dat->specials || !dat->movers || !pair_switches(dat, lv)) {
+  dat->lights = ft_calloc((size_t)dat->sector_count + 1, sizeof(t_light));
+  if (!dat->specials || !dat->movers || !dat->lights ||
+      !pair_switches(dat, lv)) {
     sys_special_free();
     return 1;
   }
   for (int i = 0; i < dat->line_count && i < m->linedef_count; i++)
     dat->specials[i] = m->linedefs[i].special;
+  dat->seed = 0x2545F491u;
+  special_spawn_lights(dat);
   dat->last_x = player_dat()->pos_x;
   dat->last_y = player_dat()->pos_y;
   return 0;
@@ -197,6 +202,7 @@ static void sys_special_update(void) {
     return;
   special_update_movers(dat, dt);
   special_update_switches(dat, dt);
+  special_update_lights(dat, dt);
   walk_triggers(dat);
   dat->last_x = player_dat()->pos_x;
   dat->last_y = player_dat()->pos_y;

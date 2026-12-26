@@ -30,6 +30,7 @@ void column_wall_tex(t_column *col, double top_z, double bottom_z, double dist,
   int end = column_row(column_y(col, bottom_z, dist));
   // Height at the center of a row, and its change from one row to the next
   double z_step = dist / gamed.win_height;
+  int bright = column_light(col, tex->light, dist);
 
   if (start < col->top)
     start = col->top;
@@ -47,7 +48,8 @@ void column_wall_tex(t_column *col, double top_z, double bottom_z, double dist,
                                      tex_y * texture->line_length + tex->x * 4);
     if (tex->masked && c == 0)
       continue;
-    col->pixels[y * col->stride] = tex->shade ? shade(c) : c;
+    col->pixels[y * col->stride] =
+        light_apply(tex->shade ? shade(c) : c, bright);
     col->depth[y * gamed.win_width] = (float)dist;
   }
 }

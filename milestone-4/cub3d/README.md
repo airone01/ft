@@ -44,7 +44,7 @@ dependencies are expressed. Each system header documents what it depends on.
 | `renderer` | all       | Raycast the walls (bonus: sectors), present          |
 | `sector`   | bonus     | Floor and ceiling heights (queries in every build)   |
 | `door`     | bonus     | Animated doors (queries are built in every build)    |
-| `special`  | bonus     | WAD line specials: doors, lifts, switches, exits     |
+| `special`  | bonus     | WAD specials: doors, lifts, switches, exits, lights  |
 | `sprite`   | bonus     | Animated sprites                                     |
 | `minimap`  | bonus     | Minimap overlay                                      |
 | `mouse`    | bonus     | Mouse look, looking up and down                      |
@@ -131,6 +131,15 @@ so 64x64 flats cover exactly one cell.
 - The player starts exactly on the player 1 start, at its angle.
 - The level is also rasterized onto the grid (each cell takes the sector under
   its center) for what only knows the grid: the minimap and the validation.
+- Sectors are lit like in DOOM: each has its light level, and everything
+  darkens with the distance, more in dark sectors (DOOM's colormap formula,
+  as a factor on the colors). Walls along the grid's rows are a bit darker,
+  and along its columns a bit brighter (DOOM's fake contrast). The sky is not
+  lit.
+- Light effects of sector types: random flashes (1), strobes (2, 3, 4, 12,
+  13; 12 and 13 in sync), glow (8) and fire flicker (17), at DOOM's 35 tics
+  per second. Lines change lights too: to the brightest or darkest around, to
+  35 or 255, or start a strobe.
 - Line specials work like in DOOM: walk over a line, or press Space facing it
   (within 64 units). Doors (open, wait, close; open; close; blazing), lifts,
   floors and ceilings moving to the heights around them, teleporters, switches
@@ -139,8 +148,8 @@ so 64x64 flats cover exactly one cell.
   window, and quits after the last one. Lifts carry the player; a closing door
   goes back up instead of crushing them. Locked doors open without keys.
 
-Not supported yet: light levels, things (monsters, items, keys), stairs,
-crushers, light and scrolling specials, and lines triggered by shooting them.
+Not supported yet: things (monsters, items, keys), stairs, crushers, scrolling
+walls, damaging floors, and lines triggered by shooting them.
 Hexen maps, UDMF maps and extended nodes are refused with an error.
 
 ### Suffix

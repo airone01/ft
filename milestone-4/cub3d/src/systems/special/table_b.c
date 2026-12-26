@@ -110,6 +110,17 @@ static const t_special_def g_specials[] = {
     {44, W, false, ACTION_CEILING, TARGET_FLOOR_8, 1},
     {72, W, true, ACTION_CEILING, TARGET_FLOOR_8, 1},
     {40, W, false, ACTION_CEILING, TARGET_HIGHEST_CEILING, 1},
+    // Lights
+    {12, W, false, ACTION_LIGHT, LIGHT_TO_BRIGHTEST, 0},
+    {80, W, true, ACTION_LIGHT, LIGHT_TO_BRIGHTEST, 0},
+    {104, W, false, ACTION_LIGHT, LIGHT_TO_DARKEST, 0},
+    {35, W, false, ACTION_LIGHT, LIGHT_TO_35, 0},
+    {79, W, true, ACTION_LIGHT, LIGHT_TO_35, 0},
+    {139, S, true, ACTION_LIGHT, LIGHT_TO_35, 0},
+    {13, W, false, ACTION_LIGHT, LIGHT_TO_255, 0},
+    {81, W, true, ACTION_LIGHT, LIGHT_TO_255, 0},
+    {138, S, true, ACTION_LIGHT, LIGHT_TO_255, 0},
+    {17, W, false, ACTION_LIGHT, LIGHT_START_STROBE, 0},
     // Teleporters, exits
     {39, W, false, ACTION_TELEPORT, 0, 0},
     {97, W, true, ACTION_TELEPORT, 0, 0},

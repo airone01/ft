@@ -14,9 +14,10 @@
 ** Supported: doors (open, wait and close; open; close; close, wait and open;
 ** normal and blazing speed), lifts (down, wait, up), floors and ceilings
 ** moving to the heights around them, teleporters, exits (the next map, or
-** the secret one), and switch textures. Locked doors open without keys (there
-** are no items yet). Not supported: stairs, crushers, lights, scrollers, and
-** lines triggered by shooting them.
+** the secret one), switch textures, and lights: lines turning them on, off,
+** or strobing, and the light effects of sectors (lights.c). Locked doors open
+** without keys (there are no items yet). Not supported: stairs, crushers,
+** scrollers, and lines triggered by shooting them.
 **
 ** Movers change the heights of the sector system's sectors, which the
 ** renderer and the collisions read. Lifts carry the player; doors going down
@@ -55,7 +56,20 @@ typedef enum e_action {
   ACTION_TELEPORT,
   ACTION_EXIT,
   ACTION_SECRET_EXIT,
+  ACTION_LIGHT,
 } t_action;
+
+/// What light lines do to the tagged sectors
+typedef enum e_light_target {
+  /// The brightest light around
+  LIGHT_TO_BRIGHTEST,
+  /// The darkest light around
+  LIGHT_TO_DARKEST,
+  LIGHT_TO_35,
+  LIGHT_TO_255,
+  /// Start blinking (slow strobe)
+  LIGHT_START_STROBE,
+} t_light_target;
 
 typedef enum e_door_kind {
   DOOR_OPEN_WAIT_CLOSE,
@@ -92,7 +106,8 @@ typedef struct s_special_def {
   t_trigger trigger;
   bool repeat;
   t_action action;
-  /// t_door_kind for doors, t_target for floors and ceilings
+  /// t_door_kind for doors, t_target for floors and ceilings, t_light_target
+  /// for lights
   int kind;
   /// DOOM units per tic
   double speed;
@@ -136,6 +151,34 @@ typedef struct s_switch {
 
 #define SPECIAL_MAX_SWITCHES 16
 
+/// Light effects of sectors, from their DOOM sector types
+typedef enum e_light_kind {
+  LIGHT_NONE,
+  /// Off now and then, at random (type 1)
+  LIGHT_FLASH,
+  /// Blinking (types 2, 3, 4, 12, 13; and lines starting it)
+  LIGHT_STROBE,
+  /// Going down and up smoothly (type 8)
+  LIGHT_GLOW,
+  /// Like a fire (type 17)
+  LIGHT_FLICKER,
+} t_light_kind;
+
+/// A sector's light effect (DOOM's light thinkers), in DOOM light levels
+/// (0 to 255) and tics
+typedef struct s_light {
+  t_light_kind kind;
+  int min;
+  int max;
+  int level;
+  /// Tics until the next change
+  int count;
+  /// Strobes: tics bright, and dark
+  int bright_time;
+  int dark_time;
+  /// Glows: 1 brighter, -1 darker
+  int dir;
+} t_light;
 typedef struct {
   /// Specials of the lines, cleared once a "1" line has worked
   uint16_t *specials;
@@ -146,6 +189,12 @@ typedef struct {
   /// The other switch texture of each wall texture reference, or LEVEL_NONE
   uint16_t *switch_pair;
   t_switch switches[SPECIAL_MAX_SWITCHES];
+  /// Light effects of the sectors
+  t_light *lights;
+  /// Seconds toward the next tic of the light effects
+  double tic_time;
+  /// The random numbers of the light effects
+  uint32_t seed;
   /// Where the player was, to find the lines they walk over
   double last_x;
   double last_y;
@@ -182,5 +231,18 @@ bool special_front_side(int line, double x, double y);
 
 /// Turn the repeatable switches back off, after their time.
 void special_update_switches(special_data *dat, double dt);
+
+/*
+** lights_b.c
+*/
+
+/// Start the light effects of the sectors' types.
+void special_spawn_lights(special_data *dat);
+
+/// Run the light effects for `dt` seconds.
+void special_update_lights(special_data *dat, double dt);
+
+/// Do what the light line `def` does to sector `sector`.
+void special_light(special_data *dat, const t_special_def *def, int sector);
 
 #endif /* SYS_SPECIAL_H */

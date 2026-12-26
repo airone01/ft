@@ -33,9 +33,15 @@ static bool tagged(special_data *dat, const t_special_def *def, int line) {
   // Tag 0 would move every untagged sector (a vanilla bug that maps avoid)
   if (tag == 0)
     return false;
-  for (int s = 0; s < m->sector_count && s < dat->sector_count; s++)
-    if (m->sectors[s].tag == tag && special_start_mover(dat, def, s))
+  for (int s = 0; s < m->sector_count && s < dat->sector_count; s++) {
+    if (m->sectors[s].tag != tag)
+      continue;
+    if (def->action == ACTION_LIGHT) {
+      special_light(dat, def, s);
       started = true;
+    } else if (special_start_mover(dat, def, s))
+      started = true;
+  }
   return started;
 }
 

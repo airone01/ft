@@ -10,6 +10,8 @@
 ** textures hang from the ceiling, upper textures stand on the lower ceiling,
 ** lower textures hang from the higher floor, unless the line unpegs them.
 **
+** Sectors are lit like in DOOM (sys_render.h).
+**
 ** Middle textures of two-sided lines (grates, fences) are masked: they are
 ** kept while going through the column, and drawn at the end over what is
 ** behind them, farthest first, within the window they had.
@@ -100,6 +102,16 @@ static t_wall_tex side_tex(const t_level_grid *level, const t_level_side *side,
   };
 }
 
+/// The light of a wall of `cs`: DOOM's fake contrast makes walls along the
+/// grid's rows darker, and along its columns brighter
+static double wall_light(const t_level_line *l, const t_sector *cs) {
+  if (l->y1 == l->y2)
+    return cs->light - 16.0 / 255.0;
+  if (l->x1 == l->x2)
+    return cs->light + 16.0 / 255.0;
+  return cs->light;
+}
+
 /// The texture `ref`, or the default wall texture
 static const t_texture *wall_texture(uint16_t ref) {
   const t_texture *texture = sector_wall_ref(ref);
@@ -146,6 +158,7 @@ static void keep_masked(t_column *col, const t_level_grid *level,
       .bottom = col->bottom,
   };
   m->tex.masked = true;
+  m->tex.light = wall_light(l, cs);
 }
 
 /// Draw the masked textures, farthest first, each within its window
@@ -175,6 +188,7 @@ static void draw_step_ledge(t_column *col, const t_level_grid *level,
     texture = wall_texture(near->lower);
     tex = side_tex(level, near, texture, along,
                    l->unpegged_lower ? cs->ceil : ns->floor);
+    tex.light = wall_light(l, cs);
     column_wall_tex(col, fmin(ns->floor, cs->ceil), cs->floor, dist, &tex);
   }
   // Between two skies, the sky goes on instead of a ledge (DOOM's sky hack)
@@ -183,6 +197,7 @@ static void draw_step_ledge(t_column *col, const t_level_grid *level,
     tex = side_tex(level, near, texture, along,
                    l->unpegged_upper ? cs->ceil
                                      : ns->ceil + tex_height(level, texture));
+    tex.light = wall_light(l, cs);
     column_wall_tex(col, cs->ceil, fmax(ns->ceil, cs->floor), dist, &tex);
   }
 }
@@ -213,6 +228,7 @@ static int cross_line(t_column *col, const t_level_grid *level, int cur,
     t_wall_tex tex = side_tex(
         level, near, texture, along,
         l->unpegged_lower ? cs->floor + tex_height(level, texture) : cs->ceil);
+    tex.light = wall_light(l, cs);
     column_wall_tex(col, cs->ceil, cs->floor, hit->dist, &tex);
     return -1;
   }
@@ -233,6 +249,7 @@ bool column_lines(t_column *col) {
   if (cur < 0)
     return false;
   masked.count = 0;
+  col->light_units = level->units;
   for (int i = 0; i < RENDER_MAX_CELLS && col->top < col->bottom; i++) {
     if (!next_line(level, col, cur, dist, from, &hit))
       break;
